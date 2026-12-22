@@ -871,3 +871,45 @@ button.secondary, .button.secondary { background-color: #fff; color: var(--theme
   background:rgba(50,20,38,.28);
   backdrop-filter:blur(3px);
 }
+
+/* Refined Telegram-like personal chat rows. */
+#appView .chat-item[data-chat-kind="personal"] { min-height:72px;padding:10px 14px;gap:13px; }
+#appView .chat-item[data-chat-kind="personal"] .avatar { width:52px;height:52px; }
+#appView .chat-item[data-chat-kind="personal"] .chat-copy { flex:1;display:grid;min-width:0;gap:3px; }
+#appView .chat-primary { display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0; }
+#appView .chat-primary b { min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+#appView .chat-item[data-chat-kind="personal"] .chat-primary time { align-self:center;flex:none;color:#a18493;font-size:12px;font-variant-numeric:tabular-nums; }
+#appView .chat-item[data-chat-kind="personal"] .chat-preview { display:block;overflow:hidden;color:#8a7180;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:1.35; }
+#appView .chat-item[data-chat-kind="personal"] .developer-mark,
+#appView .chat-item[data-chat-kind="personal"] .sponsor-mark { vertical-align:middle; }
+#appView .chat-streak {
+  max-height:320px;
+  opacity:1;
+  overflow:hidden;
+  transform:translateY(0);
+  transition:max-height .24s ease,opacity .2s ease,transform .24s ease,margin .24s ease,padding .24s ease,border-width .24s ease;
+}
+#appView .chat-streak.is-collapsed {
+  max-height:0;
+  min-height:0;
+  margin-top:0;
+  margin-bottom:0;
+  padding-top:0;
+  padding-bottom:0;
+  border-width:0 !important;
+  opacity:0;
+  transform:translateY(-8px);
+  pointer-events:none;
+}
+.goo-menu { transform:scale(.7); }
+.goo-action,.goo-blob { background:rgba(255,255,255,.52); }
+.goo-action { width:38px;height:38px; }
+.create-chat-dialog,.crypto-recovery-dialog,.profile-onboarding-dialog {
+  width:min(390px,calc(100vw - 36px));
+  padding:18px;
+  background:rgba(255,248,252,.78);
+  box-shadow:0 12px 40px rgba(80,24,52,.18);
+  backdrop-filter:blur(20px) saturate(125%);
+  -webkit-backdrop-filter:blur(20px) saturate(125%);
+}
+.create-chat-dialog::backdrop,.crypto-recovery-dialog::backdrop,.profile-onboarding-dialog::backdrop { background:rgba(50,20,38,.22); }
