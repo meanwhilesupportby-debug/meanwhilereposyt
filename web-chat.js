@@ -10,12 +10,21 @@ export function webCalls(db, target, person, privacy, invite) {
   updateNote();
   panel.className = 'call-dialog';
   panel.id = 'callDialog';
-  panel.innerHTML = `<div class="call-stage"><div class="call-head"><span class="call-pulse"></span>
-    <div><b id="callTitle"></b><small role="status" id="callStatus"></small></div></div>
+  panel.innerHTML = `<div class="call-stage"><header class="call-head">
+    <button class="call-close" id="callClose" type="button" aria-label="Свернуть звонок">⌄</button>
+    <div class="call-person"><div class="call-avatar" id="callAvatar" aria-hidden="true"><span id="callAvatarInitial">☎</span></div>
+    <b id="callTitle"></b><small role="status" id="callStatus"></small></div>
+    <span class="call-encryption" aria-label="Защищённое соединение">♢</span></header>
     <div class="call-videos"><video autoplay playsinline id="callRemoteVideo"></video>
-    <video autoplay playsinline muted id="callLocalVideo"></video><div class="call-audio-art" id="callAudioArt">☎</div></div>
-    <div class="call-controls"><button id="callAccept">Ответить</button><button id="callPlay" hidden>Включить звук</button>
-    <button id="callMute"></button><button id="callCamera"></button><button id="callHangup" class="decline"></button></div></div>`;
+    <video autoplay playsinline muted id="callLocalVideo"></video><div class="call-audio-art" id="callAudioArt"><span class="call-audio-wave">◖)))</span></div></div>
+    <p class="call-network" id="callNetwork">Защищённое соединение</p>
+    <div class="call-controls">
+      <button id="callAccept" class="call-control accept"><span aria-hidden="true">☎</span><small>Ответить</small></button>
+      <button id="callPlay" class="call-control" hidden><span aria-hidden="true">◖</span><small>Включить звук</small></button>
+      <button id="callMute" class="call-control"><span aria-hidden="true">♩</span><small>Микрофон</small></button>
+      <button id="callCamera" class="call-control"><span aria-hidden="true">▣</span><small>Камера</small></button>
+      <button id="callHangup" class="call-control decline"><span aria-hidden="true">☎</span><small>Завершить</small></button>
+    </div></div>`;
   document.body.append(panel);
   const remote=$('callRemoteVideo'), local=$('callLocalVideo'), end=$('callHangup');
   const status = s => $('callStatus').textContent=s;
@@ -74,9 +83,11 @@ export function webCalls(db, target, person, privacy, invite) {
     $('callPlay').hidden=true;
     $('callMute').hidden=ringing;
     $('callCamera').hidden=ringing||!video;
-    $('callMute').textContent='Выключить микрофон';
-    $('callCamera').textContent='Выключить камеру';
-    end.textContent=ringing?'Отклонить':'Завершить';
+    $('callMute').querySelector('small').textContent='Микрофон';
+    $('callMute').setAttribute('aria-label','Выключить микрофон');
+    $('callCamera').querySelector('small').textContent='Камера';
+    $('callCamera').setAttribute('aria-label','Выключить камеру');
+    end.querySelector('small').textContent=ringing?'Отклонить':'Завершить';
     remote.hidden=local.hidden=!video||ringing;
     $('callAudioArt').hidden=video&&!ringing;
   }
@@ -101,13 +112,18 @@ export function webCalls(db, target, person, privacy, invite) {
     if(!msg){panel.close();return}
     controls(true,false);
     $('callAccept').hidden=true;
-    end.textContent='Закрыть';
+    end.querySelector('small').textContent='Закрыть';
     status(msg);
     setTimeout(()=>{if(!active)panel.close()},4500);
   }
   function open(peer,video,row) {
     const c=active={me:uid,peer,video,id:row?.call_id||crypto.randomUUID(),incoming:row,waiting:!!row,ice:[],out:[]};
-    $('callTitle').textContent=person(peer)?.name|| (row?'Входящий звонок':$('activeChatName').textContent);
+    const profile=person(peer)||{};
+    $('callTitle').textContent=profile.name|| (row?'Входящий звонок':$('activeChatName').textContent);
+    $('callAvatarInitial').textContent=(profile.name||'').trim()[0]||'☎';
+    $('callAvatar').querySelector('img')?.remove();
+    if(profile.avatarData){const image=document.createElement('img');image.src=profile.avatarData;image.alt='';$('callAvatar').append(image)}
+    $('callNetwork').textContent='Защищённое соединение';
     controls(!!row,video);
     status(row?(video?'Входящий видеозвонок':'Входящий аудиозвонок'):'Подключение…');
     if(!panel.open)panel.showModal();
@@ -138,7 +154,14 @@ export function webCalls(db, target, person, privacy, invite) {
       if(active!==c){media.getTracks().forEach(t=>t.stop());return}
       c.media=media;
       if(c.video)local.srcObject=media;
-      const pc=c.pc=new RTCPeerConnection({iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]});
+      const pc=c.pc=new RTCPeerConnection({
+        iceServers:[
+          {urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']},
+          {urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},
+          {urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'},
+          {urls:'turns:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}
+        ],bundlePolicy:'max-bundle',rtcpMuxPolicy:'require'
+      });
       const incoming=new MediaStream();
       remote.srcObject=incoming;
       pc.ontrack=e=>{if(c===active){incoming.addTrack(e.track);play(c)}};
@@ -150,9 +173,14 @@ export function webCalls(db, target, person, privacy, invite) {
       };
       pc.onconnectionstatechange=()=>{
         if(active!==c)return;
-        if(pc.connectionState==='connected'){clearTimeout(c.timer);status('На связи')}
-        if(pc.connectionState==='failed')stop(c,'Связь не установлена. Попробуйте другую сеть.');
-        if(pc.connectionState==='disconnected'){status('Восстанавливаем связь…');timeout(c,12000,'Связь потеряна')}
+        if(pc.connectionState==='connected'){clearTimeout(c.timer);status('На связи');$('callNetwork').textContent='Соединение установлено'}
+        if(pc.connectionState==='failed')stop(c,'Не удалось найти маршрут. Попробуй другую сеть или отключи VPN.');
+        if(pc.connectionState==='disconnected'){status('Восстанавливаем связь…');$('callNetwork').textContent='Переподключаемся…';timeout(c,20000,'Связь потеряна')}
+      };
+      pc.oniceconnectionstatechange=()=>{
+        if(active!==c)return;
+        if(pc.iceConnectionState==='checking')$('callNetwork').textContent='Ищем безопасный маршрут…';
+        if(pc.iceConnectionState==='connected'||pc.iceConnectionState==='completed')$('callNetwork').textContent='Защищённое соединение';
       };
       media.getTracks().forEach(t=>pc.addTrack(t,media));
       status(c.incoming?'Соединяем…':'Вызываем…');
@@ -252,10 +280,11 @@ export function webCalls(db, target, person, privacy, invite) {
   for(const [button,kind,label] of [['callMute','audio','микрофон'],['callCamera','video','камеру']]){
     $(button).onclick=()=>{
       const track=active?.media?.getTracks().find(t=>t.kind===kind);
-      if(track){track.enabled=!track.enabled;$(button).textContent=(track.enabled?'Выключить ':'Включить ')+label}
+      if(track){track.enabled=!track.enabled;$(button).querySelector('small').textContent=track.enabled?(kind==='audio'?'Микрофон':'Камера'):'Включить';$(button).setAttribute('aria-label',(track.enabled?'Выключить ':'Включить ')+label)}
     };
   }
   end.onclick=()=>active?stop(active):panel.close();
+  $('callClose').onclick=()=>panel.close();
   panel.oncancel=()=>stop(active);
   document.addEventListener('visibilitychange',()=>{
     if(!document.hidden&&active?.waiting)void send(active,'ringing').catch(()=>{});
@@ -303,9 +332,33 @@ export function webTyping(){
   const style=document.createElement('style');
   style.textContent=`
     #callDialog [hidden], #appView .call-actions[hidden], #emailView #springMirror {display:none!important}
-    #callDialog {max-height:92dvh;overflow:auto}
-    #callDialog .call-head {overflow-wrap:anywhere}
-    #callDialog .call-head>div {min-width:0}
+    #callDialog{position:fixed;inset:0;margin:auto;width:min(440px,calc(100vw - 24px));max-width:none;max-height:min(850px,calc(100dvh - 24px));padding:0;overflow:hidden;border:1px solid rgba(255,255,255,.1);border-radius:34px;color:#fff;background:radial-gradient(ellipse at 50% 34%,#292a3c 0,#151724 48%,#0b0d16 100%);box-shadow:0 28px 90px rgba(0,0,0,.62)}
+    #callDialog::backdrop{background:rgba(2,3,9,.78);backdrop-filter:blur(16px)}
+    #callDialog .call-stage{min-height:min(690px,calc(100dvh - 24px));height:100%;display:flex;flex-direction:column;align-items:center;padding:calc(18px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));box-sizing:border-box}
+    #callDialog .call-head{width:100%;display:grid;grid-template-columns:42px 1fr 42px;align-items:center;gap:12px;overflow-wrap:anywhere}
+    #callDialog .call-close,#callDialog .call-encryption{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.1);border-radius:50%;background:rgba(255,255,255,.07);color:#e9e9f1;font-size:23px}
+    #callDialog .call-encryption{font-size:22px;color:#9be2bd}
+    #callDialog .call-person{display:grid;justify-items:center;gap:7px;min-width:0;text-align:center}
+    #callDialog .call-avatar{position:relative;width:78px;height:78px;display:grid;place-items:center;overflow:hidden;border:2px solid rgba(255,255,255,.18);border-radius:50%;background:linear-gradient(145deg,#fa72b5,#aa57c4);font-size:32px;font-weight:700;box-shadow:0 8px 34px rgba(255,66,156,.22)}
+    #callDialog .call-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    #callDialog #callTitle{max-width:100%;font-size:22px;line-height:1.2}
+    #callDialog #callStatus{max-width:100%;color:#b4b7c8;font-size:14px;text-align:center}
+    #callDialog .call-videos{position:relative;flex:1;width:100%;min-height:180px;display:grid;place-items:center;margin:26px 0 8px;border-radius:26px;overflow:hidden;background:radial-gradient(circle at center,rgba(255,255,255,.08),rgba(8,10,18,.2) 65%)}
+    #callDialog #callRemoteVideo{width:100%;height:100%;max-height:420px;object-fit:cover;border-radius:26px;background:#0b0c13}
+    #callDialog #callLocalVideo{position:absolute;right:12px;bottom:12px;width:86px;height:124px;object-fit:cover;border:1px solid rgba(255,255,255,.25);border-radius:20px;background:#252735}
+    #callDialog .call-audio-art{position:absolute;width:136px;height:136px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.1);border-radius:50%;background:radial-gradient(circle,#34354a,#202235 72%);color:#ff75b6;box-shadow:0 0 0 16px rgba(255,255,255,.025),0 0 0 34px rgba(255,255,255,.018);font-size:31px}
+    #callDialog .call-audio-wave{animation:mw-call-wave 1.8s ease-in-out infinite alternate}
+    #callDialog .call-network{margin:0 0 18px;color:#a6a8b7;font-size:12px}
+    #callDialog .call-controls{width:100%;display:flex;justify-content:center;align-items:flex-end;gap:clamp(10px,4vw,25px);padding-top:8px}
+    #callDialog .call-control{min-width:62px;display:grid;justify-items:center;gap:8px;padding:0;border:0;background:transparent;color:#fff;cursor:pointer}
+    #callDialog .call-control>span{width:58px;height:58px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.12);border-radius:50%;background:#343647;color:#fff;font-size:25px}
+    #callDialog .call-control small{color:#d5d6df;font-size:11px;white-space:nowrap}
+    #callDialog .call-control.accept>span{background:#35c979;border-color:#35c979}
+    #callDialog .call-control.decline>span{background:#ec4667;border-color:#ec4667;transform:rotate(135deg)}
+    #callDialog .call-control:active>span{transform:scale(.92)}
+    #callDialog .call-control.decline:active>span{transform:rotate(135deg) scale(.92)}
+    @keyframes mw-call-wave{from{transform:scale(.95);opacity:.72}to{transform:scale(1.05);opacity:1}}
+    @media(max-width:500px){#callDialog{inset:0;width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}#callDialog .call-stage{min-height:100dvh;padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom))}#callDialog .call-videos{margin-top:16px;margin-bottom:4px}#callDialog .call-controls{padding-bottom:8px}}
     #appView .call-actions {position:relative;z-index:4;pointer-events:auto;flex:none}
     #appView .call-actions button {touch-action:manipulation;pointer-events:auto}
     #emailView #springEmail.mirror-active>input#email,
