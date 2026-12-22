@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "esbuild app.js --bundle --platform=browser --format=iife --target=es2020 --outfile=app.bundle.js",
+    "build": "esbuild app.js --bundle --platform=browser --format=iife --target=es2020 --outfile=app.bundle.js && esbuild calls.js --bundle --platform=browser --format=iife --target=es2020 --outfile=calls.bundle.js",
     "build:native": "npm run build && node scripts/prepare-native.js",
     "native:sync": "npm run build:native && cap sync",
     "android:open": "cap open android",
@@ -19,4 +19,4 @@
   "devDependencies": {
     "esbuild": "0.28.1"
   }
-}
+}\n
