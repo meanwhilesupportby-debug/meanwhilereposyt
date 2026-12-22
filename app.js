@@ -442,7 +442,10 @@ chatPetPanelToggle.addEventListener('click', () => {
 function renderPersonalChatPet() {
   const panel = document.getElementById('chatStreakPanel');
   const toggle = document.getElementById('toggleChatPetPanel');
-  panel.hidden = !activeConversationIsPersonal || chatPetPanelCollapsed;
+  panel.hidden = !activeConversationIsPersonal;
+  panel.classList.toggle('is-collapsed', chatPetPanelCollapsed);
+  panel.inert = chatPetPanelCollapsed;
+  panel.setAttribute('aria-hidden', String(chatPetPanelCollapsed || !activeConversationIsPersonal));
   toggle.hidden = !activeConversationIsPersonal;
   toggle.setAttribute('aria-expanded', String(!chatPetPanelCollapsed));
   toggle.textContent = chatPetPanelCollapsed ? '🐈' : '⌄';
@@ -1011,6 +1014,7 @@ async function loadCloudProfiles() {
     }
     item.dataset.chat = name;
     item.dataset.chatHandle = user.handle;
+    item.dataset.lastMessageAt = lastMessageById.get(profile.id)?.created_at || '';
     if (!item.querySelector('.chat-preview')) item.querySelector('.chat-copy').innerHTML = '<span class="chat-primary"><b></b><time></time></span><small class="chat-preview"></small>';
     setAvatarContent(item.querySelector('.avatar'), user);
     item.querySelector('b').textContent = name;
@@ -1035,6 +1039,9 @@ async function loadCloudProfiles() {
     if (sponsor) title.append(' ', sponsor);
     item.setAttribute('aria-label', `${name}, ${preview}${time ? `, ${time}` : ''}`);
   }
+  const personalRows = [...document.querySelectorAll('[data-chat-kind="personal"]')];
+  personalRows.sort((a, b) => (b.dataset.lastMessageAt || '').localeCompare(a.dataset.lastMessageAt || ''));
+  personalRows.forEach(item => chatList.append(item));
   renderUserDirectory();
   if (activeChatFilter >= 0) filterChats(chatFilterButtons[activeChatFilter].dataset.chatFilter);
 }
