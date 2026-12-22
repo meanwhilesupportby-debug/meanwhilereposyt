@@ -1152,3 +1152,20 @@ button.secondary, .button.secondary { background-color: #fff; color: var(--theme
 @media(prefers-reduced-motion:reduce){
   #appView .app-sidebar .side-nav::before{transition:none}
 }
+
+/* Dock sits flush with the bottom safe area; reserve room for the chat composer. */
+#appView .app-sidebar,
+#appView .app-sidebar.collapsed,
+#appView .app-sidebar:not(.collapsed){
+  bottom:calc(8px + env(safe-area-inset-bottom))!important;
+}
+#appView .conversation .composer-wrap{
+  margin-bottom:calc(68px + env(safe-area-inset-bottom))!important;
+}
+@media(max-width:700px){
+  #appView .app-sidebar,
+  #appView .app-sidebar.collapsed,
+  #appView .app-sidebar:not(.collapsed){
+    bottom:calc(8px + env(safe-area-inset-bottom))!important;
+  }
+}
