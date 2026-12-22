@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="meanwhile-avatar.png">
   <title>Meanwhile</title>
-  <link rel="stylesheet" href="styles.css?v=transparent-menu-checks-4">
+  <link rel="stylesheet" href="styles.css?v=admin-search-1">
 </head>
 <body>
   <main class="shell">
@@ -253,11 +253,15 @@
           <form id="grantRoleForm" class="news-admin-form">
             <label for="grantRoleUsername">Юзернейм пользователя</label>
             <div class="news-admin-controls">
-              <input id="grantRoleUsername" required maxlength="25" autocomplete="off">
+              <input id="grantRoleUsername" required maxlength="25" autocomplete="off" placeholder="@username">
               <label class="role-check"><input id="grantDeveloperRole" type="checkbox"> Разработчик</label>
               <label class="role-check"><input id="grantSponsorRole" type="checkbox"> Спонсор</label>
-              <button type="submit" class="button primary">Выдать значок</button>
+              <label class="role-check"><input id="blockUserRole" type="checkbox"> Заблокирован</label>
+              <label class="role-check root-only-control" id="panelAccessControl"><input id="grantPanelRole" type="checkbox"> Доступ к панели</label>
+              <button type="submit" class="button primary">Сохранить</button>
             </div>
+            <p class="admin-help">Флажки задают итоговое состояние значков и блокировки. Доступ к панели можно выдавать и отзывать только главному администратору.</p>
+            <div class="news-admin-controls"><button id="deleteUserButton" class="button danger" type="button">Удалить пользователя</button></div>
             <p id="grantRoleNotice" role="status"></p>
           </form>
         </details>
