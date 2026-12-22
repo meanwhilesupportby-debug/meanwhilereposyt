@@ -913,3 +913,65 @@ button.secondary, .button.secondary { background-color: #fff; color: var(--theme
   -webkit-backdrop-filter:blur(20px) saturate(125%);
 }
 .create-chat-dialog::backdrop,.crypto-recovery-dialog::backdrop,.profile-onboarding-dialog::backdrop { background:rgba(50,20,38,.22); }
+
+/* Completely transparent floating navigation. */
+#appView .app-sidebar,
+#appView .app-sidebar.collapsed {
+  background:transparent !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+}
+#appView .app-sidebar .side-item,
+#appView .app-sidebar .side-item.selected,
+#appView .app-sidebar .side-item:hover {
+  background:transparent !important;
+  box-shadow:none !important;
+}
+#appView .app-sidebar .collapse-button {
+  background:transparent !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+}
+/* Keep message time and delivery/read ticks together at the bubble edge. */
+#appView .conversation .message-meta {
+  position:absolute;
+  right:10px;
+  bottom:5px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:4px;
+  margin:0;
+  min-height:12px;
+  line-height:1;
+  white-space:nowrap;
+}
+#appView .conversation .message-meta .message-time {
+  position:static !important;
+  inset:auto !important;
+  display:inline-block;
+  color:#bed1df;
+  font-size:11px;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+#appView .conversation .message-checks {
+  position:relative;
+  display:inline-block;
+  flex:none;
+  width:16px;
+  height:12px;
+  color:#b6cad9;
+  font-size:12px;
+  line-height:12px;
+}
+#appView .conversation .message-checks::before { left:0; }
+#appView .conversation .message-checks::after { left:5px; }
+#appView .conversation .message-checks.is-read { color:#57b8ff; }
+#appView .conversation .bubble { padding-bottom:21px; }
+@media(max-width:520px) {
+  #appView .conversation .message-meta { right:9px;bottom:5px;gap:3px; }
+  #appView .conversation .message-meta .message-time { font-size:10px; }
+}
