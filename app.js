@@ -374,7 +374,7 @@ let chatPets = readStored('meanwhile-chat-pets', {});
 if (!chatPets || typeof chatPets !== 'object' || Array.isArray(chatPets)) chatPets = {};
 let activeConversationId = '';
 let activeConversationIsPersonal = false;
-let activeRecipientId = null;
+let activeRecipientId = null;\nObject.defineProperty(window, 'meanwhileCallTarget', { configurable: true, get: () => activeRecipientId });
 let activeRealtimeChannel = null;
 let profileRealtimeChannel = null;
 let conversationPresenceChannel = null;
