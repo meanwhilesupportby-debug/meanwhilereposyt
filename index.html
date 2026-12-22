@@ -380,7 +380,14 @@
       <section class="app-panel" data-panel="profile" id="profilesPanel" hidden>
         <div class="panel-title"><h1>Пользователи</h1></div>
         <button class="my-page-link" id="myPage">Мой профиль</button>
-        <input class="search user-search" id="userSearch" type="search" autocomplete="off" placeholder="Найти по @юзернейму" aria-label="Найти по @юзернейму">
+        <div class="command-search" id="userCommandSearch">
+          <button class="command-search-trigger" id="userSearchTrigger" type="button" aria-expanded="false" aria-controls="userSearchPanel">
+            <span class="command-search-icon" aria-hidden="true">⌕</span><span>Найти пользователя</span><span class="command-search-shortcut" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+          </button>
+          <div class="command-search-panel" id="userSearchPanel" hidden>
+            <span class="command-search-icon" aria-hidden="true">⌕</span><input class="search user-search" id="userSearch" type="search" autocomplete="off" placeholder="Имя или @юзернейм" aria-label="Найти пользователя по имени или юзернейму"><kbd class="command-search-escape">ESC</kbd>
+          </div>
+        </div>
         <div class="profile-directory" id="profileDirectory"></div>
         <p class="user-search-empty" id="userSearchEmpty" hidden>Пользователь не найден.</p>
         <button class="button secondary sign-out-button" id="profileSignOutButton">Выйти</button>
@@ -422,5 +429,6 @@
   </main>
 
   <script defer src="app.bundle.js?v=aurora31"></script>
+  <script src="command-search.js" defer></script>
 </body>
 </html>
