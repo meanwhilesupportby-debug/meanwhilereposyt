@@ -1,0 +1,64 @@
+name: Build Meanwhile Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Install dependencies
+        run: npm ci
+      - name: Build web app
+        run: npm run build
+      - name: Prepare Capacitor web directory
+        run: |
+          mkdir -p native-www
+          cp index.html styles.css app.bundle.js command-search.js config.js manifest.webmanifest native-www/
+      - name: Add Android platform
+        run: npx cap add android
+      - name: Sync Android project
+        run: npx cap sync android
+      - name: Set Android version
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          package = json.loads(pathlib.Path("package.json").read_text())
+          gradle_file = pathlib.Path("android/app/build.gradle")
+          gradle = gradle_file.read_text()
+          gradle, code_count = re.subn(r"versionCode\\s+\\d+", f"versionCode {os.environ['BUILD_NUMBER']}", gradle, count=1)
+          gradle, name_count = re.subn(r"versionName\\s+['\"][^'\"]+['\"]", f'versionName "{package["version"]}"', gradle, count=1)
+          if code_count != 1 or name_count != 1:
+              raise SystemExit("Could not set generated Android version fields")
+          gradle_file.write_text(gradle)
+          PY
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Meanwhile-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
