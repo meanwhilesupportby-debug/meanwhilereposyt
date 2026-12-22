@@ -783,3 +783,91 @@ input, textarea, select {
 input:focus, textarea:focus, select:focus { outline-color: rgba(233,66,135,.22); border-color: var(--theme-pink); }
 button.primary, .button.primary, .send-button { background-color: var(--theme-pink); color: #fff; }
 button.secondary, .button.secondary { background-color: #fff; color: var(--theme-pink-deep); border: 1px solid var(--theme-line); }
+
+/* Chat rows: compact, Telegram-style and independent from wallpaper art. */
+#appView .chat-list { grid-template-columns: 1fr !important; gap: 0 !important; }
+#appView .chat-item {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  min-height:76px;
+  padding:12px 14px;
+  border:0 !important;
+  border-bottom:1px solid #f1d8e4 !important;
+  border-radius:0;
+  background:#fff !important;
+  color:#452237 !important;
+  box-shadow:none !important;
+  transform:none !important;
+}
+#appView .chat-item:first-child { border-radius:18px 18px 0 0; }
+#appView .chat-item:last-child { border-bottom:0 !important; border-radius:0 0 18px 18px; }
+#appView .chat-item:hover { background:#fff5fa !important; }
+#appView .chat-item .avatar {
+  display:grid;
+  place-items:center;
+  width:52px;
+  height:52px;
+  overflow:hidden;
+  border-radius:50%;
+  flex:none;
+  color:#fff;
+  background:linear-gradient(145deg,#f58ab8,#d83d81);
+}
+#appView .chat-item .avatar img { width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit; }
+#appView .chat-copy { min-width:0;gap:5px; }
+#appView .chat-copy b { overflow:hidden;color:#452237;text-overflow:ellipsis;white-space:nowrap;font-size:16px; }
+#appView .chat-copy small { overflow:hidden;color:#8a7180;text-overflow:ellipsis;white-space:nowrap;font-size:13px; }
+#appView .chat-item time { color:#9b8290; }
+#appView .conversation-header { display:flex;align-items:center;gap:10px; }
+.chat-pet-toggle {
+  display:grid;
+  place-items:center;
+  width:36px;
+  height:36px;
+  margin-left:auto;
+  flex:none;
+  border:1px solid rgba(233,66,135,.2);
+  border-radius:50%;
+  background:rgba(255,255,255,.62);
+  color:#c92c70;
+  font-size:21px;
+  cursor:pointer;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+#appView .chat-streak {
+  position:relative;
+  border-color:#f0cadd !important;
+  background:rgba(255,247,251,.9) !important;
+  color:#482238 !important;
+  box-shadow:0 8px 26px rgba(173,48,105,.09) !important;
+}
+.goo-menu { transform:scale(.78);transform-origin:bottom left; }
+.goo-action,.goo-blob {
+  width:40px;
+  height:40px;
+  background:rgba(255,255,255,.68);
+  color:#a92361;
+  border:1px solid rgba(255,255,255,.56);
+  box-shadow:0 6px 20px rgba(53,20,38,.14);
+  backdrop-filter:blur(14px) saturate(140%);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
+}
+.goo-blob { background:rgba(255,255,255,.58); }
+.goo-action:hover,.goo-action:focus-visible { background:rgba(255,255,255,.86);color:#c92c70; }
+.goo-action.is-recording { background:rgba(233,66,135,.82);color:white; }
+.create-chat-dialog,.crypto-recovery-dialog,.profile-onboarding-dialog {
+  width:min(420px,calc(100vw - 32px));
+  max-height:82dvh;
+  border-color:rgba(255,255,255,.62);
+  background:rgba(255,248,252,.9);
+  color:#482238;
+  box-shadow:0 18px 55px rgba(80,24,52,.24);
+  backdrop-filter:blur(24px) saturate(135%);
+  -webkit-backdrop-filter:blur(24px) saturate(135%);
+}
+.create-chat-dialog::backdrop,.crypto-recovery-dialog::backdrop,.profile-onboarding-dialog::backdrop {
+  background:rgba(50,20,38,.28);
+  backdrop-filter:blur(3px);
+}
