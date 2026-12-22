@@ -975,3 +975,30 @@ button.secondary, .button.secondary { background-color: #fff; color: var(--theme
   #appView .conversation .message-meta { right:9px;bottom:5px;gap:3px; }
   #appView .conversation .message-meta .message-time { font-size:10px; }
 }
+
+/* Command search and administrator controls */
+#appView .command-search{position:relative;width:min(100%,620px);margin:18px 0 0}
+#appView .command-search-trigger,#appView .command-search-panel{width:100%;min-height:54px;display:flex;align-items:center;gap:13px;padding:0 16px;border:1px solid #f0cadd;border-radius:18px;background:#fff;color:#482238;box-shadow:0 8px 26px #b74b7812,inset 0 1px #fff}
+#appView .command-search-trigger{cursor:pointer;font:600 15px/1.2 inherit;text-align:left;transition:transform .18s cubic-bezier(.23,1,.32,1),box-shadow .18s,border-color .18s}
+#appView .command-search-trigger:hover{border-color:#e94287;box-shadow:0 9px 26px #b74b7820}
+#appView .command-search-trigger:active{transform:scale(.985);transition-timing-function:cubic-bezier(.2,.8,.2,1)}
+#appView .command-search-icon{display:grid;place-items:center;width:24px;height:24px;color:#c92c70;font-size:26px;line-height:1}
+#appView .command-search-shortcut{display:flex;gap:4px;margin-left:auto}
+#appView .command-search kbd{min-width:22px;padding:3px 6px;border:1px solid #f2cbdc;border-radius:6px;background:#fff5fa;color:#866b7b;font:600 11px/1.2 inherit;text-align:center}
+#appView .command-search-panel{gap:11px;animation:command-search-open .22s cubic-bezier(.2,.8,.2,1) both}
+#appView .command-search-panel[hidden]{display:none}
+#appView .command-search-panel .user-search{flex:1;width:100%;height:50px;min-width:0;margin:0;padding:0;border:0!important;outline:0!important;background:transparent!important;color:#482238!important;box-shadow:none!important;font:500 15px/1.4 inherit}
+#appView .command-search-panel .user-search::placeholder{color:#a18b98}
+#appView .command-search-panel .command-search-escape{font-size:10px}
+@keyframes command-search-open{from{opacity:0;transform:translateY(-5px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+#appView #profileDirectory{overflow:hidden;border:1px solid #f2cbdc;border-radius:22px;background:#fff;box-shadow:0 12px 32px #7d315014}
+#appView .profile-directory-item{background:#fff!important;color:#482238!important}
+#appView .profile-directory-item+.profile-directory-item{border-top:1px solid #f7dfeb}
+#appView .profile-directory-item:hover{background:#fff5fa!important}
+#appView .developer-mark{display:inline-grid;place-items:center;width:17px;height:17px;margin-left:5px;border-radius:50%;background:#3287ed;color:white;font-size:11px;font-weight:800;line-height:1;vertical-align:-2px;box-shadow:0 1px 3px #1c5ba655}
+#appView .sponsor-mark{display:inline-grid;place-items:center;width:19px;height:19px;margin-left:5px;border-radius:50%;background:#e94287;color:white;font-size:12px;font-weight:800;line-height:1;vertical-align:-2px;box-shadow:0 1px 3px #af286355}
+#appView .admin-help{margin:8px 0;color:#866b7b;font-size:13px}
+#appView .news-admin-controls .button.danger{border:1px solid #f1b6c4;background:#fff3f5;color:#a52a48}
+#appView .root-only-control{display:inline-flex}
+#appView .root-only-control[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){#appView .command-search *{animation:none!important;transition:none!important}}
