@@ -9,6 +9,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
 const views = ['sessionRestoreView', 'welcomeView', 'languageView', 'emailView', 'passwordView', 'codeView', 'factorView', 'appView'];
 let submittedEmail = '';
 let isDeveloper = false;
+let isPanelAdmin = false;
 let onboardingLanguage = 'ru';
 let profileSetupResolve = null;
 let sessionRestoreAbandoned = false;
@@ -28,6 +29,15 @@ async function loadVerifiedDevelopers() {
   if (sponsors.error) throw sponsors.error;
   sponsorUserIds.clear();
   (sponsors.data || []).forEach(row => sponsorUserIds.add(row.user_id));
+}
+async function loadPanelAdminStatus() {
+  const { data, error } = await supabase.rpc('admin_is_panel_admin');
+  if (error) throw error;
+  isPanelAdmin = data === true;
+  const panel = document.getElementById('newsAdminPanel');
+  if (panel) panel.hidden = !isPanelAdmin;
+  const rootControls = document.querySelectorAll('.root-only-control');
+  rootControls.forEach(control => { control.hidden = currentUser.id !== DEVELOPER_USER_ID; });
 }
 
 function readStored(key, fallback) {
@@ -731,6 +741,7 @@ async function finishAuthenticatedSession(user) {
   currentUser.id = user.id;
   currentUser.email = user.email || submittedEmail;
   await loadVerifiedDevelopers();
+  await loadPanelAdminStatus();
   if (isSessionRestore && sessionRestoreAbandoned) return;
   isDeveloper = isVerifiedDeveloper(currentUser.id);
   const { data: existingProfile, error: lookupError } = await supabase.from('profiles')
@@ -776,7 +787,7 @@ async function finishAuthenticatedSession(user) {
   fillProfileForm();
   document.getElementById('developerBadge').hidden = !isDeveloper;
   updateFeedControls();
-  document.getElementById('newsAdminPanel').hidden = !isDeveloper;
+  document.getElementById('newsAdminPanel').hidden = !isPanelAdmin;
   show('appView');
   showTab('chats');
   startActivityHeartbeat();
@@ -1195,29 +1206,78 @@ const { load: loadNews, controls: updateFeedControls } = createFeed({
   },
 });
 
-document.getElementById('grantRoleForm')?.addEventListener('submit', async event => {
+const adminForm = document.getElementById('grantRoleForm');
+const adminUsername = document.getElementById('grantRoleUsername');
+const adminNotice = document.getElementById('grantRoleNotice');
+const adminRoleInputs = {
+  developer: document.getElementById('grantDeveloperRole'),
+  sponsor: document.getElementById('grantSponsorRole'),
+  blocked: document.getElementById('blockUserRole'),
+  grantPanel: document.getElementById('grantPanelRole'),
+  revokePanel: document.getElementById('revokePanelRole'),
+};
+async function loadAdminTargetState() {
+  if (!isPanelAdmin) return;
+  const username = adminUsername.value.trim().replace(/^@/, '');
+  if (!username) return;
+  const { data, error } = await supabase.rpc('admin_get_user_state', { target_username: username });
+  if (error) { adminNotice.textContent = 'Не удалось загрузить пользователя.'; return; }
+  const target = data?.[0];
+  if (!target) { adminNotice.textContent = 'Пользователь не найден.'; return; }
+  adminRoleInputs.developer.checked = target.is_developer;
+  adminRoleInputs.sponsor.checked = target.is_sponsor;
+  adminRoleInputs.blocked.checked = target.is_blocked;
+  adminRoleInputs.grantPanel.checked = false;
+  adminRoleInputs.revokePanel.checked = false;
+  adminNotice.textContent = `Настройки @${target.username} загружены.${target.has_panel_access ? ' Есть доступ к панели.' : ''}`;
+}
+adminUsername?.addEventListener('blur', () => { void loadAdminTargetState(); });
+adminRoleInputs.grantPanel?.addEventListener('change', () => { if (adminRoleInputs.grantPanel.checked) adminRoleInputs.revokePanel.checked = false; });
+adminRoleInputs.revokePanel?.addEventListener('change', () => { if (adminRoleInputs.revokePanel.checked) adminRoleInputs.grantPanel.checked = false; });
+adminForm?.addEventListener('submit', async event => {
   event.preventDefault();
-  const username = document.getElementById('grantRoleUsername').value.trim().replace(/^@/, '');
-  const grantDeveloper = document.getElementById('grantDeveloperRole').checked;
-  const grantSponsor = document.getElementById('grantSponsorRole').checked;
-  const notice = document.getElementById('grantRoleNotice');
-  const submit = event.currentTarget.querySelector('button[type="submit"]');
-  if (!isDeveloper) return;
+  if (!isPanelAdmin) return;
+  const username = adminUsername.value.trim().replace(/^@/, '');
+  const submit = adminForm.querySelector('button[type="submit"]');
+  const panelAccess = adminRoleInputs.grantPanel.checked ? true : adminRoleInputs.revokePanel.checked ? false : null;
   submit.disabled = true;
-  notice.textContent = '';
-  if (!grantDeveloper && !grantSponsor) {
-    notice.textContent = localizedText('Выбери хотя бы одну должность.');
-    submit.disabled = false;
-    return;
-  }
-  const { error } = await supabase.rpc('grant_meanwhile_roles', { target_username: username, grant_developer: grantDeveloper, grant_sponsor: grantSponsor });
-  submit.disabled = false;
-  if (error) {
-    notice.textContent = error.message.includes('Username not found') ? 'Юзернейм не найден. Проверь написание.' : 'Не удалось выдать значок. Проверь подключение.';
-    return;
-  }
-  await loadVerifiedDevelopers();
-  notice.textContent = grantDeveloper && grantSponsor ? localizedText('Выданы оба значка.') : grantDeveloper ? localizedText('Значок разработчика выдан.') : localizedText('Значок спонсора выдан. Теперь пользователь может публиковать новости.');
+  adminNotice.textContent = '';
+  try {
+    const { error } = await supabase.rpc('admin_update_user', {
+      target_username: username,
+      grant_developer: adminRoleInputs.developer.checked,
+      grant_sponsor: adminRoleInputs.sponsor.checked,
+      is_blocked: adminRoleInputs.blocked.checked,
+      grant_panel_access: panelAccess,
+    });
+    if (error) throw error;
+    await loadVerifiedDevelopers();
+    await loadPanelAdminStatus();
+    updateFeedControls();
+    adminNotice.textContent = 'Изменения сохранены.';
+    await loadAdminTargetState();
+  } catch (error) {
+    adminNotice.textContent = error.message?.includes('username_not_found') ? 'Пользователь не найден.' :
+      error.message?.includes('root_only_panel_access') ? 'Только главный администратор может управлять доступом к панели.' :
+      error.message?.includes('root_protected') ? 'Главный администратор защищён от блокировки и снятия значка.' :
+      'Не удалось сохранить изменения. Проверь подключение и права.';
+  } finally { submit.disabled = false; }
+});
+document.getElementById('deleteUserButton')?.addEventListener('click', async event => {
+  if (!isPanelAdmin) return;
+  const username = adminUsername.value.trim().replace(/^@/, '');
+  if (!username) { adminNotice.textContent = 'Сначала укажи юзернейм.'; return; }
+  if (!window.confirm(`Удалить аккаунт @${username}? Это действие нельзя отменить.`)) return;
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    const { error } = await supabase.functions.invoke('admin-delete-user', { body: { username } });
+    if (error) throw error;
+    adminNotice.textContent = `Аккаунт @${username} удалён.`;
+    adminForm.reset();
+  } catch (error) {
+    adminNotice.textContent = 'Не удалось удалить пользователя. Проверь права и подключение.';
+  } finally { button.disabled = false; }
 });
 
 async function imageFileToDataUrl(file, maxSide = 1400) {
