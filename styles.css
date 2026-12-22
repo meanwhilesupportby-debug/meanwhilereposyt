@@ -1169,3 +1169,35 @@ button.secondary, .button.secondary { background-color: #fff; color: var(--theme
     bottom:calc(8px + env(safe-area-inset-bottom))!important;
   }
 }
+
+/* Meanwhile · refined rose and white interface */
+:root{color-scheme:light;--theme-ink:#261923;--theme-muted:#81727c;--theme-pink:#ec4b91;--theme-pink-deep:#d8327a;--theme-pink-soft:#fff2f7;--theme-line:#f0dce5;--surface:rgba(255,255,255,.88);--line:#f0dce5;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif}
+body,#appView{background:radial-gradient(ellipse at 90% 0%,#ffeaf3 0,transparent 40%),linear-gradient(145deg,#fff,#fff7fa 72%,#fff0f6)!important;color:var(--theme-ink)!important}
+.shell>.card{background:rgba(255,255,255,.84)!important;color:var(--theme-ink)!important;border:1px solid rgba(240,220,229,.9)!important;border-radius:30px!important;box-shadow:0 24px 70px rgba(92,42,67,.11)!important;backdrop-filter:blur(28px) saturate(150%)}
+.app-panel{color:var(--theme-ink)!important}
+.app-panel h1,.app-panel h2,.app-panel h3,.profile-directory-item,.chat-copy b{color:var(--theme-ink)!important}
+.app-sidebar,.app-sidebar.collapsed{background:rgba(255,255,255,.88)!important;border:1px solid #f0dce5!important;box-shadow:0 12px 34px rgba(68,34,52,.12)!important;backdrop-filter:blur(24px) saturate(150%)!important}
+#appView .app-sidebar .side-nav{background:transparent!important}
+#appView .app-sidebar .side-nav::before{background:linear-gradient(145deg,#fce4ef,#fff)!important;box-shadow:0 4px 16px rgba(220,50,119,.18)!important}
+#appView .app-sidebar .side-item{color:#827782!important}
+#appView .app-sidebar .side-item.selected{color:#d8327a!important}
+.app-header,.mobile-header{background:rgba(255,255,255,.72)!important;color:var(--theme-ink)!important;border-color:var(--theme-line)!important}
+:is(.search,.user-search,.profile-search),input:not([type=checkbox]):not([type=radio]),textarea,select{background:rgba(255,255,255,.94)!important;color:var(--theme-ink)!important;border-color:var(--theme-line)!important}
+input::placeholder,textarea::placeholder{color:#aa9aa4!important}
+.button.primary,.primary,.send-button{background:linear-gradient(135deg,#f269a5,#dc3f84)!important;color:#fff!important;box-shadow:0 7px 18px rgba(220,50,119,.2)!important}
+.button.secondary,.secondary{background:#fff!important;color:var(--theme-pink-deep)!important;border-color:var(--theme-line)!important}
+.profile-directory-item,#profileDirectory,.chat-item,.chat-streak,.news-compose,.news-admin-panel,.calendar-card,.reminder-card,.settings-content,.setting-row,.privacy-row,.pet-customizer,.pet-preview-card{background:rgba(255,255,255,.88)!important;border-color:var(--theme-line)!important;color:var(--theme-ink)!important;box-shadow:0 8px 26px rgba(74,36,56,.06)!important}
+.chat-copy small,.chat-item time,.profile-directory-item small,.user-search-empty,.subtext{color:var(--theme-muted)!important}
+#appView .conversation{background:linear-gradient(160deg,#fff8fb,#fff 55%,#fff1f6)!important}
+#appView .conversation-header{background:rgba(255,255,255,.88)!important;border-color:var(--theme-line)!important;color:var(--theme-ink)!important}
+#appView .conversation .bubble{background:#fff!important;color:#302631!important;border:1px solid #f0dce5!important;box-shadow:0 4px 14px rgba(66,34,50,.06)!important}
+#appView .conversation .bubble.mine{background:linear-gradient(135deg,#f16aa5,#df4388)!important;color:#fff!important;border-color:transparent!important}
+#appView .conversation .message-time{color:#8e7f89!important}
+#appView .conversation .message-checks{color:#d8327a!important}
+#appView .conversation .composer-wrap{background:transparent!important}
+#appView .conversation .message-form{background:rgba(255,255,255,.96)!important;border-color:var(--theme-line)!important;box-shadow:0 8px 26px rgba(74,36,56,.09)!important}
+#appView .conversation #messageInput{color:var(--theme-ink)!important}
+.command-search-trigger,.command-search-panel{background:#fff!important;color:var(--theme-ink)!important;border-color:var(--theme-line)!important}
+.dialog,.create-chat-dialog,.crypto-recovery-dialog,.profile-onboarding-dialog{background:rgba(255,255,255,.96)!important;color:var(--theme-ink)!important;border-color:var(--theme-line)!important}
+:focus-visible{outline:3px solid rgba(236,75,145,.32)!important;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
