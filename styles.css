@@ -1322,3 +1322,28 @@ body:has(#appView:not([hidden])){background:radial-gradient(ellipse at 90% 0%,rg
 .letter-input-mirror .letter{display:inline-block;white-space:pre;animation:rose-letter-in .34s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--letter-delay,0ms)}
 .letter-input-wrap>.letter-live-input::placeholder{color:transparent!important;-webkit-text-fill-color:transparent!important}
 @media(prefers-reduced-motion:reduce){.letter-flow .letter,.letter-input-mirror .letter{animation:none!important}}
+
+
+/* Mobile finishing pass: seamless rounded chat tiles and edge-to-edge feed. */
+#appView #chatList{display:grid!important;gap:8px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#appView #chatList>.chat-item{position:relative!important;display:flex!important;overflow:hidden!important;margin:0!important;border:1px solid #402538!important;border-radius:26px!important;background:linear-gradient(145deg,#241a27,#1b141e)!important;box-shadow:0 8px 22px rgba(0,0,0,.2)!important}
+#appView #chatList>.chat-item::before,#appView #chatList>.chat-item::after{display:none!important;content:none!important}
+#appView #chatList>.chat-item+.chat-item{border-top:1px solid #402538!important}
+#appView #chatList>.chat-item:focus-visible{outline:2px solid #ff4f9b!important;outline-offset:2px}
+#appView #chatList>.chat-item .avatar{border-radius:50%!important;overflow:hidden!important}
+#appView #chatList>.chat-item .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%!important}
+#appView #chatList>.chat-item .chat-copy{min-width:0}
+#appView #newsPanel{min-height:100dvh}
+#appView #newsPanel .news-list{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+#appView #newsPanel .post{border-radius:26px!important;overflow:hidden}
+@media(max-width:700px){
+ html,body{width:100%;height:100%;min-height:100%;margin:0;overscroll-behavior:none}
+ body:has(#appView:not([hidden])),.shell:has(#appView:not([hidden])){width:100%;height:100dvh;min-height:100dvh;overflow:hidden}
+ #appView.app-card{width:100%;height:100dvh;min-height:100dvh;max-height:100dvh;padding:0!important;overflow:hidden}
+ #appView .app-panel{width:100%;height:100dvh;min-height:100dvh;max-height:100dvh;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;padding-top:calc(env(safe-area-inset-top) + 12px)!important;padding-right:14px!important;padding-bottom:calc(102px + env(safe-area-inset-bottom))!important;padding-left:14px!important}
+ #appView .app-panel[data-panel="news"]{padding-top:calc(env(safe-area-inset-top) + 16px)!important;padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+ #appView #newsPanel .feed-nav{position:sticky;top:calc(env(safe-area-inset-top) + 4px);z-index:5}
+ #appView #newsPanel .news-list{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+ #appView #chatList>.chat-item{min-height:78px;border-radius:26px!important}
+ #appView #chatList>.chat-item+.chat-item{margin-top:0!important}
+}
