@@ -1,3 +1,4 @@
+import { webTyping, webCalls } from './web-chat.js';
 import { createFeed } from './feed.js';
 import { setupSecurity } from './security.js';
 import { createClient } from '@supabase/supabase-js';
@@ -2921,6 +2922,11 @@ window.__meanwhileOpenManualSignIn = (notice = '') => {
   requestAnimationFrame(() => document.getElementById('email').focus());
 };
 document.getElementById('restoreManualSignIn').addEventListener('click', () => window.__meanwhileOpenManualSignIn());
+if (!window.Capacitor?.isNativePlatform?.()) {
+  webTyping();
+  webCalls(supabase,()=>({me:currentUser.id,peer:activeRecipientId}),id=>demoUsers.find(u=>u.id===id),
+    ()=>privacySettings.calls);
+}
 restoreSavedSession();
 
 // Keep the editor from reporting this demo-only flag as unused.

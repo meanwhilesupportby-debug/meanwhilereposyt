@@ -64,3 +64,12 @@ if (!window.Capacitor?.isNativePlatform?.()) {
   window.addEventListener('pageshow', scheduleFit);
   fitConversation();
 }
+
+if (window.Capacitor?.isNativePlatform?.()) {
+  for (const src of ['calls.bundle.js','letter-motion.js']) {
+    const script=document.createElement('script');
+    script.async=false;
+    script.src=src;
+    document.head.append(script);
+  }
+}
