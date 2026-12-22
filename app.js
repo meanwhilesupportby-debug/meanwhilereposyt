@@ -1084,15 +1084,27 @@ function subscribeToProfileUpdates() {
 function setAvatarContent(element, user) {
   if (!element) return;
   element.replaceChildren();
-  if (user.avatarData && (user.avatarData.startsWith(SUPABASE_URL + '/storage/v1/object/public/avatars/') ||
-      /^data:image\/(?:png|jpeg|webp);base64,/.test(user.avatarData))) {
-    const image = document.createElement('img');
-    image.src = user.avatarData;
-    image.alt = '';
-    element.append(image);
-  } else {
-    element.textContent = user.avatarLabel || user.name?.[0] || 'К';
+  const fallback = user.avatarLabel || user.name?.[0] || 'К';
+  const avatar = user.avatarData || '';
+  let allowedStorageUrl = false;
+  try {
+    const imageUrl = new URL(avatar);
+    const supabaseHost = new URL(SUPABASE_URL).host;
+    allowedStorageUrl = imageUrl.protocol === 'https:' && imageUrl.host === supabaseHost &&
+      /^\/storage\/v1\/object\/(?:public|sign|authenticated)\/avatars\//.test(imageUrl.pathname);
+  } catch {}
+  const allowedDataUrl = /^data:image\/(?:png|jpeg|webp|gif|avif);base64,/i.test(avatar);
+  if (!allowedStorageUrl && !allowedDataUrl) {
+    element.textContent = fallback;
+    return;
   }
+  const image = document.createElement('img');
+  image.src = avatar;
+  image.alt = '';
+  image.addEventListener('error', () => {
+    if (image.parentElement === element) element.textContent = fallback;
+  }, { once: true });
+  element.append(image);
 }
 function developerMark(isDeveloperUser) {
   if (!isDeveloperUser) return null;
