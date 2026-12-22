@@ -1357,3 +1357,23 @@ body:has(#appView:not([hidden])){background:radial-gradient(ellipse at 90% 0%,rg
 #emailView #springEmail .spring-placeholder{color:#bda9b7!important;-webkit-text-fill-color:#bda9b7!important}
 #emailView #springEmail.mirror-active>input{z-index:2!important;color:transparent!important;-webkit-text-fill-color:transparent!important;caret-color:#ff78b4!important;opacity:1!important}
 #emailView #springEmail.mirror-active>input::placeholder{color:transparent!important;-webkit-text-fill-color:transparent!important}
+
+.call-actions{display:flex;gap:8px;margin-left:auto}
+.call-actions button{display:grid;place-items:center;width:42px;height:42px;border:1px solid #563149;border-radius:15px;background:#281b2b;color:#ff7db4;font-size:20px;cursor:pointer}
+.call-actions button:active{transform:scale(.94)}
+.call-dialog{width:min(92vw,460px);max-width:none;padding:0;border:1px solid #63334f;border-radius:30px;background:#160f19;color:#fff4f9;box-shadow:0 25px 90px #000a}
+.call-dialog::backdrop{background:#08050bd9;backdrop-filter:blur(14px)}
+.call-stage{padding:24px}
+.call-head{display:flex;align-items:center;gap:13px;margin-bottom:20px}
+.call-pulse{width:14px;height:14px;border-radius:50%;background:#ff4f9b;box-shadow:0 0 0 0 #ff4f9b66;animation:callPulse 1.8s infinite}
+@keyframes callPulse{70%{box-shadow:0 0 0 13px #ff4f9b00}100%{box-shadow:0 0 0 0 #ff4f9b00}}
+.call-head b,.call-head small{display:block}.call-head b{font-size:20px}.call-head small{margin-top:3px;color:#c5aeba}
+.call-videos{position:relative;display:grid;place-items:center;overflow:hidden;min-height:240px;border-radius:24px;background:radial-gradient(ellipse at 50% 35%,#492138,#0e0a11)}
+.call-videos video{width:100%;max-height:55vh;object-fit:cover;border-radius:20px}
+#callLocalVideo{position:absolute;right:12px;bottom:12px;width:28%;max-height:180px;border:2px solid #ff6ba9}
+.call-audio-art{display:grid;place-items:center;width:104px;height:104px;border-radius:50%;background:linear-gradient(145deg,#ff6ba9,#ad205f);font-size:48px;box-shadow:0 12px 38px #ff4f9b44}
+.call-controls{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:20px}
+.call-controls button{padding:13px 17px;border:0;border-radius:18px;background:#e52e7e;color:white;font:inherit;font-weight:700}
+.call-controls .decline{background:#a9234a}
+#callHint{color:#c5aeba;text-align:center}
+@media(max-width:700px){.call-actions{gap:5px}.call-actions button{width:36px;height:36px;border-radius:13px;font-size:17px}.call-stage{padding:19px}.call-videos{min-height:200px}}
