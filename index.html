@@ -13,6 +13,58 @@
   <link rel="apple-touch-icon" href="meanwhile-avatar.png">
   <title>Meanwhile</title>
   <link rel="stylesheet" href="styles.css?v=edge-to-edge-1">
+<style>
+  html.web-client #appView.app-card[hidden] { display:none!important }
+  html.web-chat, html.web-chat body, html.web-chat body .shell {
+    width:100%!important; max-width:none!important; height:100%!important;
+    min-height:0!important; margin:0!important; padding:0!important; overflow:hidden!important;
+  }
+  html.web-chat body #appView.app-card {
+    position:fixed!important; inset:var(--chat-top,0px) 0 auto!important;
+    width:100%!important; height:var(--chat-height,100dvh)!important;
+    min-height:0!important; max-height:none!important; max-width:none!important;
+    display:block!important; margin:0!important; padding:0!important;
+    border:0!important; border-radius:0!important; overflow:hidden!important;
+  }
+  html.web-chat #appView #appSidebar, html.web-chat #appView .bottom-nav,
+  html.web-chat #appView .mobile-header { display:none!important }
+  html.web-chat #appView #conversationPanel:not([hidden]) {
+    display:flex!important; flex-direction:column!important; position:relative!important;
+    inset:auto!important; width:100%!important; max-width:none!important;
+    height:100%!important; max-height:100%!important; min-height:0!important;
+    overflow:hidden!important; padding:0!important; margin:0!important;
+    gap:0!important; border:0!important; border-radius:0!important; transition:none!important;
+  }
+  html.web-chat #appView #conversationPanel .conversation-header {
+    position:relative!important; top:auto!important; flex:none; height:auto!important;
+    min-height:0!important; max-width:none!important; gap:clamp(4px,1.5vw,10px);
+    padding:calc(7px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 7px max(8px,env(safe-area-inset-left))!important;
+  }
+  html.web-chat #appView #conversationPanel .conversation-header-copy { flex:1; min-width:0; padding:0!important }
+  html.web-chat #appView #conversationPanel .online { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:left }
+  html.web-chat #appView #conversationPanel .chat-pet-toggle { position:static!important; transform:none!important; margin:0; flex:none }
+  html.web-chat #appView #chatStreakPanel { max-height:24%; overflow:auto; flex-shrink:0 }
+  html.web-chat #appView #conversationPanel #messages {
+    flex:1 1 0!important; min-height:0!important; height:auto!important; max-height:none!important;
+    width:100%!important; max-width:none!important; margin:0!important;
+    padding:12px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left))!important;
+    overflow-x:hidden!important; overflow-y:auto!important;
+  }
+  html.web-chat #appView #messages > .bubble { flex:none; overflow-wrap:anywhere }
+  html.web-chat #appView #messages > :first-child { margin-top:auto!important }
+  html.web-chat #appView #messages .message-avatar { display:none!important }
+  html.web-chat #appView #conversationPanel #composerWrap {
+    position:relative!important; inset:auto!important; flex:none!important; width:100%!important;
+    max-width:none!important; margin:0!important;
+    padding:6px max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))!important;
+  }
+  html.web-chat #appView #messageForm { width:100%!important; max-width:none!important; margin:0!important }
+  html.web-chat #appView #messageInput { min-width:0; font-size:16px }
+  @media(max-width:360px),(max-height:440px) {
+    html.web-chat #appView #conversationPanel #activeChatHandleLine,
+    html.web-chat #appView #conversationPanel #activeChatAvatar { display:none!important }
+  }
+</style>
 </head>
 <body>
   <main class="shell">
@@ -430,7 +482,7 @@
 
   <script defer src="app.bundle.js?v=aurora31"></script>
   <script defer src="calls.bundle.js?v=1"></script>
-  <script src="command-search.js" defer></script>
+  <script src="command-search.js?v=webchat2" defer></script>
   <script src="letter-motion.js?v=1" defer></script>
 </body>
 </html>
