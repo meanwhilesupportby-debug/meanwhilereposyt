@@ -1037,7 +1037,7 @@ async function loadCloudProfiles() {
     if (message) {
       let text = message.ciphertext ? await decryptChatMessage(message) : message.body;
       if (message.sender_id === currentUser.id) text = `${activeLanguage === 'en' ? 'You: ' : 'Вы: '}${text}`;
-      preview = String(text || '').replace(/\\s+/g, ' ').trim();
+      preview = String(text || '').replace(callMarker,'').replace(/\\s+/g, ' ').trim();
       if (preview.length > 72) preview = `${preview.slice(0, 69)}…`;
       time = new Date(message.created_at).toLocaleTimeString(activeLanguage === 'en' ? 'en-US' : 'ru-RU', { hour: 'numeric', minute: '2-digit' });
     }
@@ -2176,13 +2176,36 @@ conversationMessages.querySelectorAll('.bubble').forEach(bubble => {
 });
 const initialConversationMessages = [...conversationMessages.children].map(item => item.cloneNode(true));
 const conversationPresence = document.getElementById('conversationPresence');
+let joinCall;
+const callMarker=/\n\[mw-call:([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})\]$/i;
+async function inviteToCall(c,pending){
+  const text=(c.video?'Видеозвонок':'Аудиозвонок')+' · Присоединяйся, пока вызов идёт.\n[mw-call:'+c.id+']';
+  const encrypted=await encryptChatMessage(text,c.peer);
+  if(!pending()||c.me!==currentUser.id)return;
+  const {data,error}=await supabase.from('messages').insert({
+    sender_id:c.me,recipient_id:c.peer,body:'[encrypted]',...encrypted
+  }).select('id,sender_id,recipient_id,body,ciphertext,nonce,encrypted_keys,created_at').single();
+  if(error)throw error;
+  if(activeRecipientId===c.peer)await appendCloudMessage(data);
+}
 async function appendCloudMessage(row) {
   if (renderedCloudMessageIds.has(row.id)) return;
   renderedCloudMessageIds.add(row.id);
   const outgoing = row.sender_id === currentUser.id;
   const bubble = document.createElement('p');
   bubble.className = outgoing ? 'bubble mine' : 'bubble';
-  bubble.textContent = await decryptChatMessage(row);
+  const content=String(await decryptChatMessage(row) || '');
+  if(activeRecipientId!==(outgoing?row.recipient_id:row.sender_id))return;
+  const invite=content.match(callMarker);
+  bubble.textContent=content.replace(callMarker,'');
+  if(invite&&!outgoing&&joinCall){
+    const button=document.createElement('button');
+    button.type='button';
+    button.style.cssText='margin-top:8px;padding:12px;border:0;border-radius:20px;background:#ff80b8;color:#210817;font:inherit;font-weight:700;cursor:pointer';
+    button.textContent='Присоединиться';
+    button.onclick=()=>joinCall(row.sender_id,invite[1],button);
+    bubble.append(button);
+  }
   addMessageMeta(bubble, { outgoing, sentAt: new Date(row.created_at) });
   conversationMessages.append(bubble);
   bubble.scrollIntoView({ block: 'end' });
@@ -2299,6 +2322,7 @@ document.getElementById('messageForm').addEventListener('submit', async event =>
     catch (cryptoError) { message('recordingHint', `Не отправлено: ${cryptoError.message}`, true); document.getElementById('recordingHint').hidden = false; return; }
     const { data, error } = await supabase.from('messages').insert({ sender_id: currentUser.id, recipient_id: recipient, body: '[encrypted]', ...encrypted }).select('id,sender_id,recipient_id,body,ciphertext,nonce,encrypted_keys,created_at').single();
     if (error) { message('recordingHint', `Не отправлено: ${error.message}`, true); document.getElementById('recordingHint').hidden = false; return; }
+    document.getElementById('recordingHint').hidden=true;
     if (recipient !== activeRecipientId || renderedCloudMessageIds.has(data.id)) {
       if (field.value === value && recipient === activeRecipientId) field.value = '';
       return;
@@ -2924,8 +2948,8 @@ window.__meanwhileOpenManualSignIn = (notice = '') => {
 document.getElementById('restoreManualSignIn').addEventListener('click', () => window.__meanwhileOpenManualSignIn());
 if (!window.Capacitor?.isNativePlatform?.()) {
   webTyping();
-  webCalls(supabase,()=>({me:currentUser.id,peer:activeRecipientId}),id=>demoUsers.find(u=>u.id===id),
-    ()=>privacySettings.calls);
+  joinCall=webCalls(supabase,()=>({me:currentUser.id,peer:activeRecipientId}),id=>demoUsers.find(u=>u.id===id),
+    ()=>privacySettings.calls,inviteToCall);
 }
 restoreSavedSession();
 

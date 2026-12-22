@@ -1,4 +1,4 @@
-export function webCalls(db, target, person, privacy) {
+export function webCalls(db, target, person, privacy, invite) {
   const $ = id => document.getElementById(id);
   const panel = document.createElement('dialog');
   const note=document.createElement('small');
@@ -21,6 +21,54 @@ export function webCalls(db, target, person, privacy) {
   const status = s => $('callStatus').textContent=s;
   let active, channel, uid, poll, ready=false;
   const seen=new Set(), finished=new Set();
+  let audio;
+  function enableAudio(){
+    try {
+      const Context=window.AudioContext||window.webkitAudioContext;
+      if(!Context)return;
+      audio ||= new Context();
+      if(audio.state!=='running')void audio.resume().catch(()=>{});
+    }catch{}
+  }
+  document.addEventListener('pointerdown',enableAudio,{once:true});
+  function silence(c){
+    clearInterval(c.ring);
+    clearTimeout(c.fallback);
+    c.gain?.disconnect();
+    c.gain=null;
+  }
+  function ring(c){
+    if(c.answering||active!==c)return;
+    const pulse=()=>{
+      if(active!==c)return;
+      if(c.incoming)navigator.vibrate?.([200,120,200]);
+      if(audio?.state!=='running')return;
+      c.gain ||= audio.createGain();
+      c.gain.connect(audio.destination);
+      const notes=c.incoming?[[660,0,.24],[880,.31,.3]]:[[425,0,1]];
+      for(const [freq,delay,duration] of notes){
+        const osc=audio.createOscillator(),env=audio.createGain(),t=audio.currentTime+delay;
+        osc.frequency.value=freq;
+        env.gain.setValueAtTime(0,t).linearRampToValueAtTime(.085,t+.025)
+          .setValueAtTime(.085,t+duration-.035).linearRampToValueAtTime(0,t+duration);
+        osc.connect(env).connect(c.gain);
+        osc.start(t);osc.stop(t+duration);
+      }
+    };
+    c.ring=setInterval(pulse,c.incoming?2400:4000);
+    pulse();
+  }
+  async function fallback(c){
+    const pending=()=>active===c&&!c.delivered&&!c.answering;
+    if(!pending())return;
+    try{
+      const {data}=await db.rpc('mw_recent_signals');
+      for(const row of data||[])if(row.call_id===c.id)await receive(row);
+      if(!pending())return;
+      await invite(c,pending);
+      if(pending())status('Приглашение отправлено в чат');
+    }catch{if(pending())status('Вызов идёт. Не удалось отправить приглашение в чат.')}
+  }
   function controls(ringing, video) {
     $('callAccept').hidden=!ringing;
     $('callPlay').hidden=true;
@@ -45,7 +93,7 @@ export function webCalls(db, target, person, privacy) {
     active=null;
     finished.add(c.id);
     clearTimeout(c.timer);
-    clearInterval(c.ring);
+    silence(c);
     c.pc?.close();
     c.media?.getTracks().forEach(t=>t.stop());
     local.srcObject=remote.srcObject=null;
@@ -80,7 +128,8 @@ export function webCalls(db, target, person, privacy) {
   async function negotiate(c) {
     try {
       c.waiting=false;
-      clearInterval(c.ring);
+      silence(c);
+      enableAudio();
       controls(false,c.video);
       if(!c.me||!c.peer)return stop(c,'Открой личный чат после входа.');
       if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)return stop(c,'Открой сайт в Safari или Chrome.');
@@ -113,6 +162,11 @@ export function webCalls(db, target, person, privacy) {
       await send(c,c.incoming?'answer':'offer',{mode:c.video?'video':'audio',sdp:pc.localDescription.toJSON()});
       if(active!==c){await send(c,'hangup');return}
       c.sent=true;
+      if(!c.incoming&&!c.answering){
+        timeout(c,45000,'Нет ответа');
+        if(!c.delivered)c.fallback=setTimeout(()=>void fallback(c),6000);
+        ring(c);
+      }
       for(const candidate of c.out.splice(0))void send(c,'ice',{candidate}).catch(()=>{});
     }catch(e){fail(c,e)}
   }
@@ -130,18 +184,25 @@ export function webCalls(db, target, person, privacy) {
         return send({me:uid,peer:row.sender_id,id:row.call_id},'reject').catch(()=>{});
       }
       const next=open(row.sender_id,row.payload.mode==='video',row);
-      navigator.vibrate?.([250,100,250]);
-      next.ring=setInterval(()=>navigator.vibrate?.(300),2200);
+      if(!document.hidden)void send(next,'ringing').catch(()=>{});
+      ring(next);
       return;
     }
     if(!c||c.id!==row.call_id||c.peer!==row.sender_id)return;
     if(['reject','hangup'].includes(row.kind))return stop(c,row.kind==='reject'?'Вызов отклонён. Проверьте у получателя «Приватность → Звонки».':'Звонок завершён',false);
+    if(row.kind==='ringing'&&!c.incoming&&!c.answering){
+      c.delivered=true;
+      clearTimeout(c.fallback);
+      status('Вызов доставлен. Ждём ответа…');
+      return;
+    }
     if(row.kind==='ice'){
       if(c.pc?.remoteDescription)await c.pc.addIceCandidate(row.payload.candidate).catch(()=>{});
       else c.ice.push(row.payload.candidate);
     }
     if(row.kind==='answer'&&!c.incoming&&c.pc?.signalingState==='have-local-offer'&&!c.answering){
       c.answering=true;
+      silence(c);
       status('Соединяем…');
       timeout(c,25000,'Не удалось установить связь');
       try{await apply(c,row.payload.sdp)}catch(e){fail(c,e)}
@@ -155,14 +216,12 @@ export function webCalls(db, target, person, privacy) {
     if(channel)void db.removeChannel(channel);
     clearInterval(poll);
     if(!id)return;
-    const since=new Date(Date.now()-25000).toISOString();
     let reading=false;
     async function catchUp(){
       if(reading||uid!==id)return;
       reading=true;
       try{
-        const {data}=await db.from('call_signals').select('*').eq('recipient_id',id)
-          .gte('created_at',new Date(Math.max(Date.parse(since),Date.now()-35000)).toISOString()).order('created_at');
+        const {data}=await db.rpc('mw_recent_signals');
         if(!data||uid!==id)return;
         for(const row of data)await receive(row);
       }finally{reading=false}
@@ -170,7 +229,12 @@ export function webCalls(db, target, person, privacy) {
     channel=db.channel('webcalls-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'call_signals',filter:'recipient_id=eq.'+id},({new:row})=>receive(row))
       .subscribe(state=>{if(uid===id){ready=state==='SUBSCRIBED';if(ready)void catchUp()}});
     void catchUp();
-    poll=setInterval(()=>{if(!ready||active&&!active.pc?.remoteDescription)void catchUp()},3000);
+    let lastRead=Date.now();
+    poll=setInterval(()=>{
+      if(!ready||active&&!active.pc?.remoteDescription||Date.now()-lastRead>=10000){
+        lastRead=Date.now(); void catchUp();
+      }
+    },2500);
   }
   function sync(){
     listen();
@@ -193,7 +257,29 @@ export function webCalls(db, target, person, privacy) {
   }
   end.onclick=()=>active?stop(active):panel.close();
   panel.oncancel=()=>stop(active);
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden&&active?.waiting)void send(active,'ringing').catch(()=>{});
+  });
   window.addEventListener('pagehide',()=>stop(active));
+  return async function join(peer,id,button){
+    enableAudio();
+    listen();
+    if(active && (active.id!==id||active.peer!==peer))return;
+    button.disabled=true;
+    try{
+      const {data,error}=await db.rpc('mw_recent_signals');
+      if(error)throw error;
+      const rows=data.filter(row=>row.call_id===id&&row.sender_id===peer);
+      const offer=rows.find(row=>row.kind==='offer');
+      if(!offer||finished.has(id)||rows.some(row=>row.kind==='hangup')){
+        button.textContent='Звонок завершён';return;
+      }
+      await receive(offer);
+      for(const row of rows)if(row.kind==='ice')await receive(row);
+      if(active?.id===id&&active.peer===peer&&active.waiting)await negotiate(active);
+      else button.textContent='Вызов недоступен';
+    }catch{button.disabled=false;button.textContent='Повторить подключение'}
+  };
 }
 
 export function webTyping(){
