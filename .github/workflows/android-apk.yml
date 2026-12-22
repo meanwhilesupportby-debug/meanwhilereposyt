@@ -31,7 +31,7 @@ jobs:
       - name: Prepare Capacitor web directory
         run: |
           mkdir -p native-www
-          cp index.html styles.css app.bundle.js command-search.js letter-motion.js config.js manifest.webmanifest native-www/
+          cp index.html styles.css app.bundle.js calls.bundle.js command-search.js letter-motion.js config.js manifest.webmanifest native-www/
       - name: Add Android platform
         run: npx cap add android
       - name: Sync Android project
