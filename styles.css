@@ -706,3 +706,80 @@ button,select{cursor:pointer}
   #newsPanel .news-compose{padding:10px}
   #appView .security-block .button{font-size:14px}
 }
+
+/* Pink and white app theme */
+:root {
+  color-scheme: light;
+  --theme-ink: #482238;
+  --theme-muted: #866b7b;
+  --theme-pink: #e94287;
+  --theme-pink-deep: #c92c70;
+  --theme-pink-soft: #fff0f6;
+  --theme-line: #f2cbdc;
+  color: var(--theme-ink);
+  background: #fff7fb;
+}
+body { background: linear-gradient(145deg, #fff8fc, #ffe8f2 56%, #fff); }
+.app-card {
+  color: var(--theme-ink);
+  background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(255,244,249,.97));
+  border-color: #f4d3e1;
+  box-shadow: 0 20px 60px rgba(173, 48, 105, .14);
+}
+.app-header { border-bottom-color: var(--theme-line); }
+.app-header strong, .app-panel h1, .panel-title, .chat-copy b,
+.profile-directory-item, .profile-identity h2 { color: var(--theme-ink); }
+.developer-badge { color: var(--theme-pink-deep); border-color: var(--theme-line); }
+.app-panel h1 { color: var(--theme-ink); }
+.icon-button, .play, .send-button {
+  color: var(--theme-pink-deep);
+  border-color: var(--theme-line);
+  background: #fff;
+}
+.search, .message-form input, .message-form textarea {
+  color: var(--theme-ink);
+  border-color: var(--theme-line);
+  background: #fff;
+}
+.search::placeholder, .message-form input::placeholder { color: #9d7f90; }
+.filter { color: var(--theme-muted); border-color: var(--theme-line); background: #fff; }
+.filter.active { color: #fff; border-color: var(--theme-pink); background: var(--theme-pink); }
+.chat-item, .profile-directory-item, .settings-row, .setting-row, .setting-select-row,
+.message, .feed-card, .calendar-card, .reminder-card {
+  color: var(--theme-ink);
+  border-color: var(--theme-line);
+  background: rgba(255,255,255,.9);
+}
+.chat-copy small, .online, .chat-item time { color: var(--theme-muted); }
+.avatar, .profile-avatar, .directory-avatar, .profile-person-avatar {
+  color: #fff;
+  background: linear-gradient(145deg, #f788b7, #df4389);
+}
+.bottom-nav {
+  border-color: var(--theme-line);
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 8px 24px rgba(173,48,105,.1);
+}
+.bottom-nav button { color: var(--theme-muted); }
+.bottom-nav button.selected { color: #fff; background: var(--theme-pink); }
+.profile-card, #appView .profile-card {
+  color: var(--theme-ink) !important;
+  border-color: var(--theme-line) !important;
+  background: #fff !important;
+}
+.profile-cover {
+  background:
+    radial-gradient(ellipse at 75% 125%, #ffd2e4 40%, transparent 41%),
+    radial-gradient(ellipse at 6% 22%, #ffe4ef 37%, transparent 38%),
+    linear-gradient(145deg, #ffc2dc, #f47ead 55%, #fff0f6);
+}
+#appView .profile-card :is(.profile-bio, .profile-stats, .profile-handle-line) { color: var(--theme-muted); }
+.profile-back, .my-page-link, .text-button, .back { color: var(--theme-pink-deep); }
+input, textarea, select {
+  color: var(--theme-ink);
+  border-color: var(--theme-line);
+  background-color: #fff;
+}
+input:focus, textarea:focus, select:focus { outline-color: rgba(233,66,135,.22); border-color: var(--theme-pink); }
+button.primary, .button.primary, .send-button { background-color: var(--theme-pink); color: #fff; }
+button.secondary, .button.secondary { background-color: #fff; color: var(--theme-pink-deep); border: 1px solid var(--theme-line); }
