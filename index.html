@@ -171,7 +171,7 @@
     <section class="app-card" id="appView" hidden>
       <div class="snow-layer" id="snowLayer" aria-hidden="true" hidden></div>
       <aside class="app-sidebar collapsed" id="appSidebar"><div class="app-header"><span class="brand-mark small">m</span><strong class="side-label">Meanwhile</strong><button class="collapse-button" id="sidebarToggle" aria-label="Развернуть меню" aria-expanded="false">›</button></div>
-        <nav class="side-nav"><button class="side-item selected" data-tab="chats" title="Чаты"><span class="side-icon">◉</span><span class="side-label">Чаты</span></button><button class="side-item" data-tab="news" title="Новости"><span class="side-icon">▤</span><span class="side-label">Новости</span></button><button class="side-item" data-tab="calendar" title="Календарь"><span class="side-icon">▦</span><span class="side-label">Календарь</span></button><button class="side-item" data-tab="music" title="Музыка"><span class="side-icon">♫</span><span class="side-label">Музыка</span></button><button class="side-item" data-tab="settings" title="Настройки"><span class="side-icon">⚙</span><span class="side-label">Настройки</span></button><button class="side-item" data-tab="profile" title="Пользователи"><span class="side-icon">♙</span><span class="side-label">Пользователи</span></button><button class="side-item" data-tab="pet" title="Питомец"><span class="side-icon">🐾</span><span class="side-label">Питомец</span></button></nav>
+        <nav class="side-nav" aria-label="Разделы Meanwhile"><button class="side-item selected" data-tab="chats" title="Чаты"><span class="side-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6a7.5 7.5 0 1 1 17-3.5Z"/><path d="M8 10h8M8 14h5"/></svg></span><span class="side-label">Чаты</span></button><button class="side-item" data-tab="news" title="Лента"><span class="side-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></span><span class="side-label">Лента</span></button><button class="side-item" data-tab="calendar" title="Календарь"><span class="side-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 4h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></span><span class="side-label">Календарь</span></button><button class="side-item" data-tab="music" title="Музыка"><span class="side-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 8l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="16" rx="3" ry="2"/></svg></span><span class="side-label">Музыка</span></button><button class="side-item" data-tab="settings" title="Настройки"><span class="side-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 13.5 1.1.9-1.6 2.8-1.4-.5a7.8 7.8 0 0 1-1.8 1l-.2 1.5h-3.2l-.2-1.5a7.8 7.8 0 0 1-1.8-1l-1.4.5-1.6-2.8 1.1-.9a8 8 0 0 1 0-2l-1.1-.9 1.6-2.8 1.4.5a7.8 7.8 0 0 1 1.8-1l.2-1.5h3.2l.2 1.5a7.8 7.8 0 0 1 1.8 1l1.4-.5 1.6 2.8-1.1.9a8 8 0 0 1 0 2Z"/></svg></span><span class="side-label">Настройки</span></button><button class="side-item" data-tab="profile" title="Пользователи"><span class="side-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0Z"/></svg></span><span class="side-label">Пользователи</span></button><button class="side-item" data-tab="pet" title="Питомец"><span class="side-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 11 5.5 6 3 8l1 5m12-2 2.5-5L21 8l-1 5M6 17c0-3.5 2.5-6 6-6s6 2.5 6 6c0 2-1.5 3-3 2l-3-1-3 1c-1.5 1-3 0-3-2Z"/><path d="M10 15h.01M14 15h.01"/></svg></span><span class="side-label">Питомец</span></button></nav>
         <div class="sidebar-companion"><span class="companion-mini" id="sidebarPetCat" data-pet-cat aria-hidden="true"></span><span class="sidebar-companion-name" id="sidebarCompanionName">Кирилл</span></div>
         <span class="developer-badge" id="developerBadge" hidden>РЕЖИМ РАЗРАБОТЧИКА</span></aside>
       <header class="mobile-header"><span class="brand-mark small">m</span><strong>Meanwhile</strong></header>
@@ -307,13 +307,14 @@
             <div class="news-admin-controls">
               <input id="grantRoleUsername" required maxlength="25" autocomplete="off" placeholder="@username">
               <label class="role-check"><input id="grantDeveloperRole" type="checkbox"> Разработчик</label>
+              <label class="role-check root-only-control"><input id="grantMainDeveloperRole" type="checkbox"> Главный разработчик</label>
               <label class="role-check"><input id="grantSponsorRole" type="checkbox"> Спонсор</label>
               <label class="role-check"><input id="blockUserRole" type="checkbox"> Заблокирован</label>
               <label class="role-check root-only-control"><input id="grantPanelRole" type="checkbox"> Дать доступ</label><label class="role-check root-only-control"><input id="revokePanelRole" type="checkbox"> Отозвать доступ</label>
+              <label class="role-check danger-check"><input id="deleteUserRole" type="checkbox"> Удалить пользователя</label>
               <button type="submit" class="button primary">Сохранить</button>
             </div>
             <p class="admin-help">Флажки задают итоговое состояние значков и блокировки. Доступ к панели можно выдавать и отзывать только главному администратору.</p>
-            <div class="news-admin-controls"><button id="deleteUserButton" class="button danger" type="button">Удалить пользователя</button></div>
             <p id="grantRoleNotice" role="status"></p>
           </form>
         </details>
@@ -449,7 +450,7 @@
         <div id="profileCardSlot"></div>
         <h2 class="timeline-heading">Публикации</h2><div id="profilePosts" class="news-list"></div>
       </section>
-      <nav class="bottom-nav"><button class="selected" data-tab="chats">◉<span>Чаты</span></button><button data-tab="news">▤<span>Новости</span></button><button data-tab="music">♫<span>Музыка</span></button><button data-tab="settings">⚙<span>Настройки</span></button><button data-tab="profile">♙<span>Профиль</span></button></nav>
+      <nav class="bottom-nav" aria-label="Разделы Meanwhile"><button class="selected" data-tab="chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6a7.5 7.5 0 1 1 17-3.5Z"/><path d="M8 10h8M8 14h5"/></svg><span>Чаты</span></button><button data-tab="news"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg><span>Лента</span></button><button data-tab="music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13M9 8l12-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="16" rx="3" ry="2"/></svg><span>Музыка</span></button><button data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="m19.4 13.5 1.1.9-1.6 2.8-1.4-.5a7.8 7.8 0 0 1-1.8 1l-.2 1.5h-3.2l-.2-1.5a7.8 7.8 0 0 1-1.8-1l-1.4.5-1.6-2.8 1.1-.9a8 8 0 0 1 0-2l-1.1-.9 1.6-2.8 1.4.5a7.8 7.8 0 0 1 1.8-1l.2-1.5h3.2l.2 1.5a7.8 7.8 0 0 1 1.8 1l1.4-.5 1.6 2.8-1.1.9a8 8 0 0 1 0 2Z"/></svg><span>Настройки</span></button><button data-tab="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0Z"/></svg><span>Профиль</span></button></nav>
     </section>
     <dialog class="crypto-recovery-dialog" id="cryptoRecoveryDialog" aria-labelledby="cryptoRecoveryTitle">
       <form class="crypto-recovery-form" id="cryptoRecoveryForm">
@@ -480,7 +481,7 @@
     <footer>Meanwhile · ранняя версия</footer>
   </main>
 
-  <script defer src="app.bundle.js?v=callinvite8"></script>
-  <script src="command-search.js?v=callinvite8" defer></script>
+  <script defer src="app.bundle.js?v=callinvite9"></script>
+  <script src="command-search.js?v=callinvite9" defer></script>
 </body>
 </html>
