@@ -990,6 +990,7 @@ async function loadCloudProfiles() {
       if (profileIds.includes(otherId) && !lastMessageById.has(otherId)) lastMessageById.set(otherId, row);
     }
   }
+  profiles.sort((a, b) => new Date(lastMessageById.get(b.id)?.created_at || 0) - new Date(lastMessageById.get(a.id)?.created_at || 0));
   const existingUsers = new Map(demoUsers.filter(user => user.id !== currentUser.id).map(user => [user.id, user]));
   demoUsers.splice(1);
   for (const profile of profiles) {
@@ -1010,6 +1011,7 @@ async function loadCloudProfiles() {
     }
     item.dataset.chat = name;
     item.dataset.chatHandle = user.handle;
+    if (!item.querySelector('.chat-preview')) item.querySelector('.chat-copy').innerHTML = '<span class="chat-primary"><b></b><time></time></span><small class="chat-preview"></small>';
     setAvatarContent(item.querySelector('.avatar'), user);
     item.querySelector('b').textContent = name;
     const message = lastMessageById.get(profile.id);
@@ -1025,10 +1027,12 @@ async function loadCloudProfiles() {
     item.querySelector('.chat-preview').textContent = preview;
     item.querySelector('time').textContent = time;
     item.querySelector('time').dateTime = message?.created_at || '';
+    const title = item.querySelector('b');
+    title.replaceChildren(document.createTextNode(name));
     const mark = developerMark(user.isDeveloper);
-    if (mark) item.querySelector('b').append(' ', mark);
+    if (mark) title.append(' ', mark);
     const sponsor = sponsorMark(user.isSponsor);
-    if (sponsor) item.querySelector('b').append(' ', sponsor);
+    if (sponsor) title.append(' ', sponsor);
     item.setAttribute('aria-label', `${name}, ${preview}${time ? `, ${time}` : ''}`);
   }
   renderUserDirectory();
@@ -1545,7 +1549,7 @@ function filterChats(filter) {
   const query = chatQuery.value.trim().toLowerCase();
   let visible = 0;
   chatItems.forEach(item => {
-    const matches = (filter === 'all' || item.dataset.chatKind === filter) && item.textContent.toLowerCase().includes(query);
+    const matches = (filter === 'all' || item.dataset.chatKind === filter) && (item.textContent + ' ' + (item.dataset.chatHandle || '')).toLowerCase().includes(query);
     item.hidden = !matches;
     if (matches) visible++;
   });
