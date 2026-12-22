@@ -17,6 +17,7 @@ let sessionRestoreAbandoned = false;
 let sessionRestoreAttempt = 0;
 const DEVELOPER_USER_ID = '7b3d85ee-fdda-409f-88fc-9ccdca0bf889';
 const developerUserIds = new Set([DEVELOPER_USER_ID]);
+const mainDeveloperUserIds = new Set([DEVELOPER_USER_ID]);
 const sponsorUserIds = new Set();
 function isVerifiedDeveloper(userId) { return developerUserIds.has(userId); }
 function isVerifiedSponsor(userId) { return sponsorUserIds.has(userId); }
@@ -26,6 +27,11 @@ async function loadVerifiedDevelopers() {
   developerUserIds.clear();
   developerUserIds.add(DEVELOPER_USER_ID);
   (data || []).forEach(row => developerUserIds.add(row.user_id));
+  const mainDevelopers = await supabase.from('main_developer_accounts').select('user_id');
+  if (mainDevelopers.error) throw mainDevelopers.error;
+  mainDeveloperUserIds.clear();
+  mainDeveloperUserIds.add(DEVELOPER_USER_ID);
+  (mainDevelopers.data || []).forEach(row => mainDeveloperUserIds.add(row.user_id));
   const sponsors = await supabase.from('sponsor_accounts').select('user_id');
   if (sponsors.error) throw sponsors.error;
   sponsorUserIds.clear();
@@ -39,6 +45,8 @@ async function loadPanelAdminStatus() {
   if (panel) panel.hidden = !isPanelAdmin;
   const rootControls = document.querySelectorAll('.root-only-control');
   rootControls.forEach(control => { control.hidden = currentUser.id !== DEVELOPER_USER_ID; });
+  const mainDeveloperControl = document.getElementById('grantMainDeveloperRole');
+  if (mainDeveloperControl) mainDeveloperControl.disabled = currentUser.id !== DEVELOPER_USER_ID;
 }
 
 function readStored(key, fallback) {
@@ -65,6 +73,8 @@ const englishText = {
   '2FA включена. При новом входе потребуется код из приложения.': '2FA enabled. New logins require an authenticator code.',
   'Отсканируй QR-код в приложении-аутентификаторе или добавь секрет вручную. Сохрани его в безопасном месте.': 'Scan the QR code in your authenticator or enter the secret manually. Keep it safe.',
   'Лента': 'Feed', 'Подписки': 'Following', 'Команда': 'Team', 'Публикации': 'Posts', 'Опубликовать': 'Post',
+  'Редактировать': 'Edit', 'Удалить': 'Delete', 'Сохранить изменения': 'Save changes', 'Удалить эту публикацию?': 'Delete this post?',
+  'Не удалось удалить публикацию.': 'Could not delete the post.',
   'Заголовок (необязательно)': 'Title (optional)', 'Что нового?': 'What’s happening?', 'Поиск по чатам': 'Search chats',
   'В общую ленту': 'Community post', 'От команды': 'Team update', 'Здесь публикуют разработчики и спонсоры Meanwhile.': 'Only Meanwhile developers and sponsors post here.',
   'Только чарты. Выбери платформу.': 'Charts only. Choose a platform.',
@@ -1213,8 +1223,10 @@ const adminUsername = document.getElementById('grantRoleUsername');
 const adminNotice = document.getElementById('grantRoleNotice');
 const adminRoleInputs = {
   developer: document.getElementById('grantDeveloperRole'),
+  mainDeveloper: document.getElementById('grantMainDeveloperRole'),
   sponsor: document.getElementById('grantSponsorRole'),
   blocked: document.getElementById('blockUserRole'),
+  deleteUser: document.getElementById('deleteUserRole'),
   grantPanel: document.getElementById('grantPanelRole'),
   revokePanel: document.getElementById('revokePanelRole'),
 };
@@ -1227,10 +1239,12 @@ async function loadAdminTargetState() {
   const target = data?.[0];
   if (!target) { adminNotice.textContent = 'Пользователь не найден.'; return; }
   adminRoleInputs.developer.checked = target.is_developer;
+  adminRoleInputs.mainDeveloper.checked = target.is_main_developer;
   adminRoleInputs.sponsor.checked = target.is_sponsor;
   adminRoleInputs.blocked.checked = target.is_blocked;
   adminRoleInputs.grantPanel.checked = false;
   adminRoleInputs.revokePanel.checked = false;
+  adminRoleInputs.deleteUser.checked = false;
   adminNotice.textContent = `Настройки @${target.username} загружены.${target.has_panel_access ? ' Есть доступ к панели.' : ''}`;
 }
 adminUsername?.addEventListener('blur', () => { void loadAdminTargetState(); });
@@ -1242,6 +1256,18 @@ adminForm?.addEventListener('submit', async event => {
   const username = adminUsername.value.trim().replace(/^@/, '');
   const submit = adminForm.querySelector('button[type="submit"]');
   const panelAccess = adminRoleInputs.grantPanel.checked ? true : adminRoleInputs.revokePanel.checked ? false : null;
+  if (adminRoleInputs.deleteUser.checked) {
+    if (!window.confirm(`Удалить аккаунт @${username}? Это действие нельзя отменить.`)) return;
+    submit.disabled = true;
+    try {
+      const { error } = await supabase.functions.invoke('admin-delete-user', { body: { username } });
+      if (error) throw error;
+      adminNotice.textContent = `Аккаунт @${username} удалён.`;
+      adminForm.reset();
+    } catch { adminNotice.textContent = 'Не удалось удалить пользователя. Проверь права и подключение.'; }
+    finally { submit.disabled = false; }
+    return;
+  }
   submit.disabled = true;
   adminNotice.textContent = '';
   try {
@@ -1251,6 +1277,7 @@ adminForm?.addEventListener('submit', async event => {
       grant_sponsor: adminRoleInputs.sponsor.checked,
       is_blocked: adminRoleInputs.blocked.checked,
       grant_panel_access: panelAccess,
+      grant_main_developer: currentUser.id === DEVELOPER_USER_ID ? adminRoleInputs.mainDeveloper.checked : null,
     });
     if (error) throw error;
     await loadVerifiedDevelopers();
@@ -1261,25 +1288,10 @@ adminForm?.addEventListener('submit', async event => {
   } catch (error) {
     adminNotice.textContent = error.message?.includes('username_not_found') ? 'Пользователь не найден.' :
       error.message?.includes('root_only_panel_access') ? 'Только главный администратор может управлять доступом к панели.' :
+      error.message?.includes('root_only_main_developer') ? 'Назначать главного разработчика может только @pre1ent.' :
       error.message?.includes('root_protected') ? 'Главный администратор защищён от блокировки и снятия значка.' :
       'Не удалось сохранить изменения. Проверь подключение и права.';
   } finally { submit.disabled = false; }
-});
-document.getElementById('deleteUserButton')?.addEventListener('click', async event => {
-  if (!isPanelAdmin) return;
-  const username = adminUsername.value.trim().replace(/^@/, '');
-  if (!username) { adminNotice.textContent = 'Сначала укажи юзернейм.'; return; }
-  if (!window.confirm(`Удалить аккаунт @${username}? Это действие нельзя отменить.`)) return;
-  const button = event.currentTarget;
-  button.disabled = true;
-  try {
-    const { error } = await supabase.functions.invoke('admin-delete-user', { body: { username } });
-    if (error) throw error;
-    adminNotice.textContent = `Аккаунт @${username} удалён.`;
-    adminForm.reset();
-  } catch (error) {
-    adminNotice.textContent = 'Не удалось удалить пользователя. Проверь права и подключение.';
-  } finally { button.disabled = false; }
 });
 
 async function imageFileToDataUrl(file, maxSide = 1400) {
@@ -2179,7 +2191,10 @@ const conversationPresence = document.getElementById('conversationPresence');
 let joinCall;
 const callMarker=/\n\[mw-call:([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})\]$/i;
 async function inviteToCall(c,pending){
-  const text=(c.video?'Видеозвонок':'Аудиозвонок')+' · Присоединяйся, пока вызов идёт.\n[mw-call:'+c.id+']';
+  const joinUrl=new URL(window.location.href);
+  joinUrl.searchParams.set('mwJoin',c.id);
+  joinUrl.searchParams.set('mwFrom',c.me);
+  const text=(c.video?'Видеозвонок':'Аудиозвонок')+' · Присоединяйся, пока вызов идёт. Ссылка: '+joinUrl.toString()+'\n[mw-call:'+c.id+']';
   const encrypted=await encryptChatMessage(text,c.peer);
   if(!pending()||c.me!==currentUser.id)return;
   const {data,error}=await supabase.from('messages').insert({
@@ -2197,7 +2212,17 @@ async function appendCloudMessage(row) {
   const content=String(await decryptChatMessage(row) || '');
   if(activeRecipientId!==(outgoing?row.recipient_id:row.sender_id))return;
   const invite=content.match(callMarker);
-  bubble.textContent=content.replace(callMarker,'');
+  const linkMatch=invite&&content.match(/https?:\/\/[^\s]+/);
+  bubble.textContent=content.replace(callMarker,'').replace(linkMatch?.[0]||'','').trim();
+  if(linkMatch){
+    const link=document.createElement('a');
+    link.href=linkMatch[0];
+    link.textContent='Открыть ссылку на звонок';
+    link.target='_blank';
+    link.rel='noopener';
+    link.style.cssText='display:block;margin-top:8px;color:#ffe0ef;text-decoration:underline;overflow-wrap:anywhere';
+    bubble.append(link);
+  }
   if(invite&&!outgoing&&joinCall){
     const button=document.createElement('button');
     button.type='button';
