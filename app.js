@@ -432,9 +432,21 @@ function formatStreakDays(days) {
   const unit = lastTwo >= 11 && lastTwo <= 14 ? 'дней' : last === 1 ? 'день' : last >= 2 && last <= 4 ? 'дня' : 'дней';
   return `${days} ${unit}`;
 }
+let chatPetPanelCollapsed = readStored('meanwhile-chat-pet-collapsed', false) === true;
+const chatPetPanelToggle = document.getElementById('toggleChatPetPanel');
+chatPetPanelToggle.addEventListener('click', () => {
+  chatPetPanelCollapsed = !chatPetPanelCollapsed;
+  writeStored('meanwhile-chat-pet-collapsed', chatPetPanelCollapsed);
+  renderPersonalChatPet();
+});
 function renderPersonalChatPet() {
   const panel = document.getElementById('chatStreakPanel');
-  panel.hidden = !activeConversationIsPersonal;
+  const toggle = document.getElementById('toggleChatPetPanel');
+  panel.hidden = !activeConversationIsPersonal || chatPetPanelCollapsed;
+  toggle.hidden = !activeConversationIsPersonal;
+  toggle.setAttribute('aria-expanded', String(!chatPetPanelCollapsed));
+  toggle.textContent = chatPetPanelCollapsed ? '🐈' : '⌄';
+  toggle.setAttribute('aria-label', chatPetPanelCollapsed ? 'Показать общего кота' : 'Скрыть общего кота');
   if (!activeConversationIsPersonal) return;
   const pet = { ...freshChatPet(activeConversationId), ...(chatPets[activeConversationId] || {}) };
   const streak = visibleChatStreak(pet);
