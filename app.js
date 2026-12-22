@@ -972,36 +972,65 @@ async function loadCloudProfiles() {
   if (!currentUser.id) return;
   const { data, error } = await supabase.rpc('get_chat_profiles');
   if (error) { console.error('People load failed:', error.message); return; }
-  const profileIds = (data || []).map(profile => profile.id);
+  const profiles = data || [];
+  const profileIds = profiles.map(profile => profile.id);
   const lastSeenById = new Map();
+  const lastMessageById = new Map();
   if (profileIds.length) {
     const { data: activity, error: activityError } = await supabase.from('profiles')
       .select('id,last_seen_at').in('id', profileIds);
     if (!activityError) (activity || []).forEach(row => lastSeenById.set(row.id, row.last_seen_at));
+    const { data: messages, error: messagesError } = await supabase.from('messages')
+      .select('sender_id,recipient_id,body,ciphertext,nonce,encrypted_keys,created_at')
+      .or(`sender_id.eq.${currentUser.id},recipient_id.eq.${currentUser.id}`)
+      .order('created_at', { ascending: false }).limit(400);
+    if (messagesError) console.warn('Chat previews could not be loaded:', messagesError.message);
+    for (const row of messages || []) {
+      const otherId = row.sender_id === currentUser.id ? row.recipient_id : row.sender_id;
+      if (profileIds.includes(otherId) && !lastMessageById.has(otherId)) lastMessageById.set(otherId, row);
+    }
   }
   const existingUsers = new Map(demoUsers.filter(user => user.id !== currentUser.id).map(user => [user.id, user]));
   demoUsers.splice(1);
-  (data || []).forEach(profile => {
+  for (const profile of profiles) {
     const name = [profile.first_name, profile.last_name].filter(Boolean).join(' ');
     const user = { ...(existingUsers.get(profile.id) || {}), id: profile.id, name, isDeveloper: isVerifiedDeveloper(profile.id), isSponsor: isVerifiedSponsor(profile.id), handle: `@${profile.username || 'user'}`, bio: profile.bio || '', avatarData: profile.avatar_url || '', avatarLabel: name[0] || '•', lastSeenAt: lastSeenById.get(profile.id) || null, email: '', followers: 0, following: 0 };
     demoUsers.push(user);
-    const existing = [...document.querySelectorAll('[data-chat-kind="personal"]')].some(item => item.dataset.recipientId === profile.id);
-    if (!existing) {
-      const item = document.createElement('button');
-      item.className = 'chat-item'; item.type = 'button'; item.dataset.chatKind = 'personal'; item.dataset.recipientId = profile.id;
-      item.dataset.chatId = `dm-${[currentUser.id, profile.id].sort().join('-')}`; item.dataset.chat = name;
-      item.innerHTML = '<span class="avatar"></span><span class="chat-copy"><b></b><small></small></span>';
-      setAvatarContent(item.querySelector('.avatar'), user);
-      item.querySelector('b').textContent = name;
-      item.querySelector('small').textContent = `@${profile.username || 'user'}`;
-      const mark = developerMark(isVerifiedDeveloper(profile.id));
-      if (mark) item.querySelector('small').append(' ', mark);
-      const sponsor = sponsorMark(isVerifiedSponsor(profile.id));
-      if (sponsor) item.querySelector('small').append(' ', sponsor);
+    let item = document.querySelector(`[data-chat-kind="personal"][data-recipient-id="${profile.id}"]`);
+    if (!item) {
+      item = document.createElement('button');
+      item.className = 'chat-item';
+      item.type = 'button';
+      item.dataset.chatKind = 'personal';
+      item.dataset.recipientId = profile.id;
+      item.dataset.chatId = `dm-${[currentUser.id, profile.id].sort().join('-')}`;
+      item.innerHTML = '<span class="avatar"></span><span class="chat-copy"><span class="chat-primary"><b></b><time></time></span><small class="chat-preview"></small></span>';
       chatList.append(item);
       chatItems.push(item);
     }
-  });
+    item.dataset.chat = name;
+    item.dataset.chatHandle = user.handle;
+    setAvatarContent(item.querySelector('.avatar'), user);
+    item.querySelector('b').textContent = name;
+    const message = lastMessageById.get(profile.id);
+    let preview = activeLanguage === 'en' ? 'No messages yet' : 'Нет сообщений';
+    let time = '';
+    if (message) {
+      let text = message.ciphertext ? await decryptChatMessage(message) : message.body;
+      if (message.sender_id === currentUser.id) text = `${activeLanguage === 'en' ? 'You: ' : 'Вы: '}${text}`;
+      preview = String(text || '').replace(/\\s+/g, ' ').trim();
+      if (preview.length > 72) preview = `${preview.slice(0, 69)}…`;
+      time = new Date(message.created_at).toLocaleTimeString(activeLanguage === 'en' ? 'en-US' : 'ru-RU', { hour: 'numeric', minute: '2-digit' });
+    }
+    item.querySelector('.chat-preview').textContent = preview;
+    item.querySelector('time').textContent = time;
+    item.querySelector('time').dateTime = message?.created_at || '';
+    const mark = developerMark(user.isDeveloper);
+    if (mark) item.querySelector('b').append(' ', mark);
+    const sponsor = sponsorMark(user.isSponsor);
+    if (sponsor) item.querySelector('b').append(' ', sponsor);
+    item.setAttribute('aria-label', `${name}, ${preview}${time ? `, ${time}` : ''}`);
+  }
   renderUserDirectory();
   if (activeChatFilter >= 0) filterChats(chatFilterButtons[activeChatFilter].dataset.chatFilter);
 }
