@@ -1347,3 +1347,13 @@ body:has(#appView:not([hidden])){background:radial-gradient(ellipse at 90% 0%,rg
  #appView #chatList>.chat-item{min-height:78px;border-radius:26px!important}
  #appView #chatList>.chat-item+.chat-item{margin-top:0!important}
 }
+
+
+/* Keep the animated email mirror visible above the native input on mobile WebViews. */
+#emailView #springEmail{position:relative!important;isolation:isolate}
+#emailView #springEmail .spring-mirror{z-index:4!important;display:flex!important;visibility:visible!important;opacity:1!important;overflow:hidden!important;color:#fff4f9!important}
+#emailView #springEmail .spring-char{display:inline-block!important;visibility:visible!important;opacity:1;color:#fff4f9!important;-webkit-text-fill-color:#fff4f9!important}
+#emailView #springEmail .spring-char.spring-out{color:#ff75ad!important;-webkit-text-fill-color:#ff75ad!important}
+#emailView #springEmail .spring-placeholder{color:#bda9b7!important;-webkit-text-fill-color:#bda9b7!important}
+#emailView #springEmail.mirror-active>input{z-index:2!important;color:transparent!important;-webkit-text-fill-color:transparent!important;caret-color:#ff78b4!important;opacity:1!important}
+#emailView #springEmail.mirror-active>input::placeholder{color:transparent!important;-webkit-text-fill-color:transparent!important}
