@@ -1377,3 +1377,19 @@ body:has(#appView:not([hidden])){background:radial-gradient(ellipse at 90% 0%,rg
 .call-controls .decline{background:#a9234a}
 #callHint{color:#c5aeba;text-align:center}
 @media(max-width:700px){.call-actions{gap:5px}.call-actions button{width:36px;height:36px;border-radius:13px;font-size:17px}.call-stage{padding:19px}.call-videos{min-height:200px}}
+
+/* Edge-to-edge responsive app viewport */
+html,body{width:100%;max-width:100%;min-width:0}
+@media(max-width:700px){
+ html,body{width:100vw;height:100dvh;min-height:100dvh;overflow:hidden}
+ body:has(#appView:not([hidden])),.shell:has(#appView:not([hidden])){width:100vw!important;height:100dvh!important;min-height:100dvh!important;margin:0!important;padding:0!important}
+ .shell:has(#appView:not([hidden])){max-width:none!important}
+ #appView.app-card{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important}
+ #appView>.app-panel{position:relative!important;width:100vw!important;max-width:none!important;height:100dvh!important;min-height:100dvh!important;max-height:none!important;margin:0!important;box-sizing:border-box!important}
+ #appView>.app-panel.conversation{padding:0 0 calc(env(safe-area-inset-bottom) + 10px)!important}
+ #appView>.app-panel.conversation .conversation-header{width:100%!important;margin:0!important;padding-left:max(14px,env(safe-area-inset-left))!important;padding-right:max(14px,env(safe-area-inset-right))!important}
+ #appView>.app-panel.conversation .messages{width:100%!important;max-width:none!important;padding-left:max(12px,env(safe-area-inset-left))!important;padding-right:max(12px,env(safe-area-inset-right))!important}
+ #appView>.app-panel.conversation .composer-wrap{width:calc(100% - max(20px,env(safe-area-inset-left) + env(safe-area-inset-right)))!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important}
+ #appView>.app-panel:not(.conversation){padding-left:max(14px,env(safe-area-inset-left))!important;padding-right:max(14px,env(safe-area-inset-right))!important}
+ .call-dialog{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px)}
+}
