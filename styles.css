@@ -1201,3 +1201,68 @@ input::placeholder,textarea::placeholder{color:#aa9aa4!important}
 .dialog,.create-chat-dialog,.crypto-recovery-dialog,.profile-onboarding-dialog{background:rgba(255,255,255,.96)!important;color:var(--theme-ink)!important;border-color:var(--theme-line)!important}
 :focus-visible{outline:3px solid rgba(236,75,145,.32)!important;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Global interface refresh · Rose Quartz */
+:root{--ui-bg:#fff8fb;--ui-card:#fff;--ui-text:#251c23;--ui-muted:#887b84;--ui-border:#f0e2e9;--ui-pink:#e94d91;--ui-pink-dark:#cf3479;--ui-pink-tint:#fff0f6;--ui-shadow:0 12px 36px rgba(72,31,53,.07);--ui-radius:24px;--ui-radius-small:16px}
+body{background:radial-gradient(ellipse at 96% 1%,#ffe7f1 0,transparent 31%),radial-gradient(ellipse at 0% 95%,#f8efff 0,transparent 32%),#fff8fb!important}
+#appView{background:transparent!important}
+#appView .app-panel{max-width:1480px;margin:0 auto;padding-top:clamp(28px,5vh,56px)!important;padding-bottom:112px!important}
+#appView .panel-title{min-height:48px;margin:0 0 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+#appView .panel-title h1,#appView h1{margin:0;color:var(--ui-text)!important;font-size:clamp(28px,4vw,38px);font-weight:760;letter-spacing:-.045em;line-height:1.1}
+#appView h2{color:var(--ui-text)!important;letter-spacing:-.025em}
+#appView :is(.calendar-card,.reminder-card,.chat-streak,.pet-customizer,.pet-preview-card,.privacy-row,.setting-row,.setting-select-row,.settings-content,.news-compose,.news-admin-panel,.chat-item,.profile-card,.profile-directory-item){border:1px solid var(--ui-border)!important;border-radius:var(--ui-radius)!important;background:rgba(255,255,255,.9)!important;box-shadow:var(--ui-shadow)!important}
+#appView .chat-list{gap:10px}
+#appView .chat-item{min-height:76px;padding:12px 16px!important;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+#appView .chat-item:hover{transform:translateY(-1px);border-color:#eec8d9!important;box-shadow:0 14px 34px rgba(72,31,53,.1)!important}
+#appView .chat-avatar,.directory-avatar{box-shadow:0 2px 8px rgba(48,24,38,.09)}
+#appView .chat-filters,#appView .feed-nav,#appView .settings-tabs{padding:5px;border:1px solid var(--ui-border)!important;border-radius:999px;background:#fff!important;box-shadow:0 4px 14px rgba(61,33,48,.04)}
+#appView :is(.chat-filter,.feed-nav button,.settings-tab){border-radius:999px!important;transition:background .18s,color .18s,transform .18s}
+#appView :is(.chat-filter.active,.feed-nav button[aria-pressed=true],.settings-tab.active){background:var(--ui-pink-tint)!important;color:var(--ui-pink-dark)!important;box-shadow:inset 0 0 0 1px #f3d6e3}
+#appView :is(.search,.user-search,.profile-search,#chatQuery),#appView input:not([type=checkbox]):not([type=radio]),#appView textarea,#appView select{min-height:48px;border:1px solid var(--ui-border)!important;border-radius:var(--ui-radius-small)!important;background:#fff!important;color:var(--ui-text)!important;box-shadow:0 2px 7px rgba(55,25,42,.025)!important}
+#appView textarea{min-height:96px;padding:14px 16px}
+#appView :is(.search,.user-search,#chatQuery){padding-inline:16px}
+#appView :is(input,textarea,select):focus{border-color:#e58bb4!important;box-shadow:0 0 0 4px rgba(233,77,145,.11)!important;outline:0!important}
+#appView button{font-family:inherit}
+#appView :is(.button,.icon-button,.my-page-link,.profile-back,.attach-button,.send-button){transition:transform .16s ease,box-shadow .18s ease,background .18s ease}
+#appView :is(.button,.icon-button,.my-page-link):active{transform:scale(.97)}
+#appView .button.primary{min-height:46px;padding:0 20px;border-radius:15px!important;background:linear-gradient(135deg,#ee6ca6,#d94386)!important;box-shadow:0 7px 16px rgba(217,67,134,.19)!important}
+#appView .button.secondary{min-height:44px;padding:0 18px;border-radius:15px!important;background:#fff!important;border:1px solid var(--ui-border)!important;color:var(--ui-pink-dark)!important}
+#appView .icon-button{width:46px;height:46px;border:1px solid var(--ui-border)!important;border-radius:16px!important;background:#fff!important;color:var(--ui-pink-dark)!important;box-shadow:0 5px 16px rgba(68,31,51,.07)}
+#appView .news-compose,#appView .news-admin-panel{padding:18px!important}
+#appView .profile-directory{display:grid;gap:8px;background:transparent!important;border:0!important;box-shadow:none!important}
+#appView .profile-directory-item{min-height:70px;padding:12px 16px!important}
+#appView .profile-directory-item+.profile-directory-item{border-top:1px solid var(--ui-border)!important}
+#appView .conversation{background:linear-gradient(180deg,#fff9fc,#fff)!important}
+#appView .conversation-header{min-height:76px;border-bottom:1px solid var(--ui-border)!important;background:rgba(255,255,255,.9)!important;box-shadow:0 4px 18px rgba(64,30,48,.04)}
+#appView .conversation .messages{gap:10px!important;padding:16px 12px 18px!important}
+#appView .conversation .bubble{max-width:min(78%,660px);padding:12px 15px 9px!important;border-radius:21px 21px 21px 7px!important;background:#fff!important;border:1px solid var(--ui-border)!important;color:var(--ui-text)!important;box-shadow:0 4px 14px rgba(53,29,43,.05)!important;line-height:1.42}
+#appView .conversation .bubble.mine{border:0!important;border-radius:21px 21px 7px 21px!important;background:linear-gradient(140deg,#ee70a9,#d94286)!important;color:#fff!important;box-shadow:0 5px 14px rgba(217,66,134,.15)!important}
+#appView .conversation .bubble .message-meta{margin-top:5px!important}
+#appView .conversation .bubble.mine .message-time{color:rgba(255,255,255,.82)!important}
+#appView .conversation .bubble.mine .message-checks{color:#fff!important}
+#appView .conversation .chat-streak{padding:14px 16px!important}
+#appView .conversation .composer-wrap{width:min(calc(100% - 20px),900px);margin-bottom:76px!important}
+#appView .conversation .message-form{min-height:58px;border-radius:30px!important;background:rgba(255,255,255,.95)!important;border:1px solid var(--ui-border)!important;box-shadow:0 8px 24px rgba(62,31,49,.1)!important}
+#appView .conversation .send-button{background:linear-gradient(140deg,#ee70a9,#d94286)!important}
+#appView .app-sidebar,#appView .app-sidebar.collapsed,#appView .app-sidebar:not(.collapsed){background:rgba(255,255,255,.92)!important;border:1px solid var(--ui-border)!important;box-shadow:0 12px 34px rgba(60,28,46,.12)!important}
+#appView .app-sidebar .side-nav::before{background:#fff!important;box-shadow:0 5px 18px rgba(204,58,119,.18)!important}
+#appView .app-sidebar .side-item.selected{color:var(--ui-pink-dark)!important}
+#appView .app-sidebar .side-item{color:#887c85!important}
+#appView .bottom-nav{border-top:1px solid var(--ui-border)!important;background:rgba(255,255,255,.92)!important;box-shadow:0 -8px 26px rgba(60,28,46,.06)!important;backdrop-filter:blur(22px)}
+#appView .bottom-nav button{color:var(--ui-muted)!important;border-radius:16px}
+#appView .bottom-nav button.selected{background:var(--ui-pink-tint)!important;color:var(--ui-pink-dark)!important}
+#appView :is(.settings-panel,.settings-content){gap:14px}
+#appView .setting-row,#appView .privacy-row{padding:14px 16px!important}
+#appView .user-profile-panel .profile-card{padding:22px!important}
+#appView .create-chat-dialog,#appView .crypto-recovery-dialog,#appView .profile-onboarding-dialog{border:1px solid var(--ui-border)!important;border-radius:28px!important;background:rgba(255,255,255,.97)!important;box-shadow:0 22px 60px rgba(61,28,46,.2)!important}
+#appView dialog::backdrop{background:rgba(31,20,28,.28)!important;backdrop-filter:blur(4px)}
+#appView .news-admin-panel summary{color:var(--ui-pink-dark);font-weight:700}
+#appView :is(.developer-mark,.sponsor-mark){box-shadow:0 2px 7px rgba(45,25,39,.14)}
+@media(max-width:700px){
+ #appView .app-panel{padding:22px 14px 128px!important}
+ #appView .panel-title{margin-bottom:16px}
+ #appView .conversation .bubble{max-width:86%}
+ #appView .conversation .composer-wrap{margin-bottom:74px!important}
+ #appView .app-sidebar,#appView .app-sidebar.collapsed,#appView .app-sidebar:not(.collapsed){bottom:calc(8px + env(safe-area-inset-bottom))!important}
+}
+@media(prefers-reduced-motion:reduce){#appView *{scroll-behavior:auto!important;transition:none!important}}
