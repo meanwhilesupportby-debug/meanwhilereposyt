@@ -261,7 +261,7 @@ export function webCalls(db, target, person, privacy, invite) {
     if(!document.hidden&&active?.waiting)void send(active,'ringing').catch(()=>{});
   });
   window.addEventListener('pagehide',()=>stop(active));
-  return async function join(peer,id,button){
+  async function join(peer,id,button){
     enableAudio();
     listen();
     if(active && (active.id!==id||active.peer!==peer))return;
@@ -279,7 +279,24 @@ export function webCalls(db, target, person, privacy, invite) {
       if(active?.id===id&&active.peer===peer&&active.waiting)await negotiate(active);
       else button.textContent='Вызов недоступен';
     }catch{button.disabled=false;button.textContent='Повторить подключение'}
-  };
+  }
+  const requestedCall=new URLSearchParams(location.search);
+  const requestedId=requestedCall.get('mwJoin');
+  const requestedPeer=requestedCall.get('mwFrom');
+  if(requestedId&&requestedPeer){
+    const joinButton=document.createElement('button');
+    joinButton.type='button';
+    joinButton.hidden=true;
+    document.body.append(joinButton);
+    void join(requestedPeer,requestedId,joinButton).finally(()=>{
+      requestedCall.delete('mwJoin');
+      requestedCall.delete('mwFrom');
+      const clean=location.pathname+(requestedCall.size?'?'+requestedCall.toString():'')+location.hash;
+      history.replaceState(null,'',clean);
+      joinButton.remove();
+    });
+  }
+  return join;
 }
 
 export function webTyping(){
