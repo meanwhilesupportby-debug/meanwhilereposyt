@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' data: blob: https://ygmgqkbqlzvzpzlwzfhp.supabase.co wss://ygmgqkbqlzvzpzlwzfhp.supabase.co; img-src 'self' data: blob: https://ygmgqkbqlzvzpzlwzfhp.supabase.co; media-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090e18">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Meanwhile">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="meanwhile-avatar.png">
+  <title>Meanwhile</title>
+  <link rel="stylesheet" href="styles.css?v=aurora31">
+</head>
+<body>
+  <main class="shell">
+    <section class="card welcome" id="sessionRestoreView">
+      <div class="brand-mark" aria-hidden="true">m</div>
+      <p class="eyebrow">Meanwhile</p>
+      <h1>Проверяю вход…</h1>
+      <button class="button secondary" id="restoreManualSignIn" type="button">Войти по почте</button>
+    </section>
+    <section class="card welcome" id="welcomeView" hidden>
+      <svg class="welcome-art" viewBox="0 0 360 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="glass" x2=".8" y2="1"><stop stop-color="#96dcff"/><stop offset=".46" stop-color="#469dfc"/><stop offset="1" stop-color="#5753de"/></linearGradient>
+          <linearGradient id="pink" x2=".7" y2="1"><stop stop-color="#ffc0c9"/><stop offset=".5" stop-color="#ff5295"/><stop offset="1" stop-color="#c92979"/></linearGradient>
+          <path id="glint" d="M0 -10Q1 -1 9 0Q1 1 0 10Q-1 1 -9 0Q-1 -1 0 -10Z"/>
+        </defs>
+        <g fill="none" stroke="#92caff" stroke-opacity=".3" transform="rotate(-16 180 100)">
+          <ellipse cx="180" cy="100" rx="165" ry="48"/><ellipse cx="180" cy="100" rx="142" ry="76"/>
+          <circle cx="31" cy="80" r="4" fill="#93bfff"/><circle cx="298" cy="130" r="3" fill="#ffb5ce"/>
+        </g>
+        <g fill="white"><use href="#glint" x="85" y="46"/><use href="#glint" x="283" y="141"/><use href="#glint" transform="translate(316 40) scale(.6)"/></g>
+        <g transform="rotate(12 225 86)">
+          <path fill="url(#glass)" stroke="#bce6ff" d="M216 30Q276 30 276 79Q276 102 262 113L269 132L241 123Q170 136 166 81Q164 30 216 30Z"/>
+          <g fill="#eaf7ff"><circle cx="201" cy="77" r="6"/><circle cx="221" cy="77" r="6"/><circle cx="241" cy="77" r="6"/></g>
+        </g>
+        <g transform="rotate(-9 156 112)">
+          <path fill="url(#pink)" stroke="#ffbedb" stroke-width="1.5" d="M157 57Q215 57 215 110Q215 168 146 162L113 176L119 153Q97 142 97 111Q97 57 157 57Z"/>
+          <path stroke="white" fill="none" stroke-width="12" stroke-linecap="round" d="M129 126V99M129 108C132 91 156 90 156 107V126M156 108C160 91 183 90 183 107V126"/>
+        </g>
+      </svg>
+      <h1>Meanwhile</h1>
+      <p class="subtext">Общайся безопасно</p>
+      <p class="session-restore-notice" id="sessionRestoreNotice" role="status" hidden></p>
+      <button class="button primary" id="startButton" type="button">Войти</button>
+    </section>
+
+    <section class="card form-card onboarding-language-card" id="languageView" hidden>
+      <button class="back" data-back="welcomeView" aria-label="Назад">←</button>
+      <p class="eyebrow">Настройка</p>
+      <h1>Выбери язык</h1>
+      <p class="subtext">Язык можно будет изменить позже в настройках.</p>
+      <div class="onboarding-language-options" role="group" aria-label="Язык приложения">
+        <button class="onboarding-language-option" type="button" data-onboarding-language="ru">Русский</button>
+        <button class="onboarding-language-option" type="button" data-onboarding-language="en">English</button>
+      </div>
+      <button class="button primary" id="continueLanguageButton" type="button">Продолжить</button>
+    </section>
+
+    <section class="card form-card" id="emailView" hidden>
+      <button class="back" data-back="languageView" aria-label="Назад">←</button>
+      <p class="eyebrow">вход или регистрация</p>
+      <h1>Твоя почта</h1>
+      <p class="subtext">Пришлём одноразовый код. Пароль не нужен.</p>
+      <form id="emailForm">
+        <label for="email">Электронная почта</label>
+        <div class="spring-input" id="springEmail">
+          <label class="spring-label" for="email">Электронная почта</label>
+          <div class="spring-mirror" id="springMirror" aria-hidden="true"><span class="spring-placeholder">name@example.com</span></div>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required aria-label="Электронная почта">
+          <button class="spring-go" type="submit" aria-label="Продолжить">→</button>
+        </div>
+      </form>
+      <p class="notice" id="emailNotice" role="status"></p>
+      <button class="auth-switch" id="usePassword" type="button">Войти по юзернейму и паролю</button>
+    </section>
+
+    <section class="card form-card" id="passwordView" hidden>
+      <button class="back" data-back="emailView" aria-label="Назад">←</button>
+      <p class="eyebrow">Meanwhile</p><h1>Вход по юзернейму</h1>
+      <p class="subtext">После проверки пароля пришлём код на привязанную почту.</p>
+      <form id="handleForm">
+        <label for="loginHandle">Юзернейм</label>
+        <input id="loginHandle" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="@username" pattern="@?[a-zA-Z0-9_]{3,24}">
+        <label for="loginPassword">Пароль</label><input id="loginPassword" type="password" required autocomplete="current-password">
+        <button class="button primary" type="submit">Получить код</button>
+      </form>
+      <p class="notice" id="handleNotice" role="status"></p>
+      <button class="auth-switch" data-back="emailView">Войти по почте</button>
+    </section>
+    <section class="card form-card" id="factorView" hidden>
+      <p class="eyebrow">2FA</p><h1>Подтверди вход</h1>
+      <p class="subtext">Введи шесть цифр из приложения-аутентификатора.</p>
+      <form id="factorForm">
+        <input id="factorCode" aria-label="Код 2FA" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+        <button class="button primary" type="submit">Подтвердить</button>
+      </form>
+      <p id="factorNotice" class="notice" role="status"></p>
+      <button id="cancelFactor" class="auth-switch">Сменить аккаунт</button>
+    </section>
+    <section class="card form-card" id="codeView" hidden>
+      <button class="back" data-back="emailView" aria-label="Назад">←</button>
+      <p class="eyebrow">проверка почты</p>
+      <h1>Введи код</h1>
+      <p class="subtext">Код отправлен на <strong id="sentTo"></strong></p>
+      <form id="codeForm">
+        <label for="code">Код из письма</label>
+        <div class="otp-boxes" id="otpBoxes"><div class="otp-digits" aria-hidden="true"><span class="otp-digit"></span><span class="otp-digit"></span><span class="otp-digit"></span><span class="otp-digit"></span><span class="otp-digit"></span><span class="otp-digit"></span><span class="otp-digit"></span><span class="otp-digit"></span></div><input class="otp-input" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" minlength="8" pattern="[0-9]{8}" required aria-label="Восемь цифр кода"></div>
+        <button class="button primary" type="submit">Подтвердить</button>
+      </form>
+      <button class="text-button" id="resendButton" type="button">Отправить код ещё раз</button>
+      <p class="notice" id="codeNotice" role="status"></p>
+    </section>
+
+    <section class="app-card" id="appView" hidden>
+      <div class="snow-layer" id="snowLayer" aria-hidden="true" hidden></div>
+      <aside class="app-sidebar collapsed" id="appSidebar"><div class="app-header"><span class="brand-mark small">m</span><strong class="side-label">Meanwhile</strong><button class="collapse-button" id="sidebarToggle" aria-label="Развернуть меню" aria-expanded="false">›</button></div>
+        <nav class="side-nav"><button class="side-item selected" data-tab="chats" title="Чаты"><span class="side-icon">◉</span><span class="side-label">Чаты</span></button><button class="side-item" data-tab="news" title="Новости"><span class="side-icon">▤</span><span class="side-label">Новости</span></button><button class="side-item" data-tab="calendar" title="Календарь"><span class="side-icon">▦</span><span class="side-label">Календарь</span></button><button class="side-item" data-tab="music" title="Музыка"><span class="side-icon">♫</span><span class="side-label">Музыка</span></button><button class="side-item" data-tab="settings" title="Настройки"><span class="side-icon">⚙</span><span class="side-label">Настройки</span></button><button class="side-item" data-tab="profile" title="Пользователи"><span class="side-icon">♙</span><span class="side-label">Пользователи</span></button><button class="side-item" data-tab="pet" title="Питомец"><span class="side-icon">🐾</span><span class="side-label">Питомец</span></button></nav>
+        <div class="sidebar-companion"><span class="companion-mini" id="sidebarPetCat" data-pet-cat aria-hidden="true"></span><span class="sidebar-companion-name" id="sidebarCompanionName">Кирилл</span></div>
+        <span class="developer-badge" id="developerBadge" hidden>РЕЖИМ РАЗРАБОТЧИКА</span></aside>
+      <header class="mobile-header"><span class="brand-mark small">m</span><strong>Meanwhile</strong></header>
+      <section class="app-panel" data-panel="chats" id="chatListPanel">
+        <div class="panel-title"><h1>Чаты</h1><button class="icon-button" id="createChatButton" type="button" aria-label="Создать группу или канал">＋</button></div>
+        <input type="search" class="search" id="chatQuery" placeholder="Поиск по чатам" aria-label="Поиск по чатам">
+        <nav class="chat-filters" id="chatFilters" role="tablist" aria-label="Фильтр чатов">
+          <span class="chat-filter-pill" id="chatFilterPill" aria-hidden="true"></span>
+          <button class="chat-filter" type="button" role="tab" aria-selected="true" tabindex="0" data-chat-filter="all">Все</button>
+          <button class="chat-filter" type="button" role="tab" aria-selected="false" tabindex="-1" data-chat-filter="personal">Личные</button>
+          <button class="chat-filter" type="button" role="tab" aria-selected="false" tabindex="-1" data-chat-filter="groups">Группы</button>
+          <button class="chat-filter" type="button" role="tab" aria-selected="false" tabindex="-1" data-chat-filter="favorites">Избранное</button>
+        </nav>
+        <div class="chat-list" id="chatList">
+          <button class="chat-item" data-chat="Избранное ★" data-chat-kind="favorites"><span class="avatar">★</span><span class="chat-copy"><b>Избранное</b><small>Сохраняй важные сообщения здесь</small></span></button>
+        </div>
+        <p class="chat-empty" id="chatEmpty" hidden>В этом разделе пока нет чатов.</p>
+      </section>
+      <section class="app-panel conversation" id="conversationPanel" hidden>
+        <header class="conversation-header">
+          <button class="back chat-back" id="backToChats" aria-label="Назад к чатам">‹</button>
+          <span class="conversation-avatar" id="activeChatAvatar" aria-hidden="true">Ч</span>
+          <div class="conversation-header-copy">
+            <h2 id="activeChatName">Чат</h2>
+            <p class="online" id="conversationPresence">в сети</p>
+            <p class="online chat-handle-line" id="activeChatHandleLine" hidden><span id="activeChatHandle"></span><span class="developer-mark" id="activeChatDeveloperMark" hidden></span></p>
+          </div>
+        </header>
+        <aside class="chat-streak" id="chatStreakPanel" hidden>
+          <div class="chat-streak-cat" id="chatStreakCat"></div>
+          <div class="chat-streak-copy"><div class="chat-streak-name-row"><b id="chatPetName">Ваш общий кот</b><button class="chat-streak-rename" id="editChatPetName" type="button" aria-label="Переименовать общего кота">✎</button></div><p id="chatStreakText">Напишите сегодня, чтобы начать серию.</p></div>
+          <div class="chat-streak-badge"><span id="chatStreakCount">0 дней</span><small id="chatElixirCount">Эликсиры: 0</small></div>
+          <button class="chat-streak-rename" id="editSharedCatAppearance" type="button">Настроить кота</button>
+          <form class="chat-pet-appearance" id="sharedCatAppearance" hidden>
+            <label>Окрас<select id="sharedCatFur"><option value="gray">Серый</option><option value="cream">Кремовый</option><option value="pink">Розовый</option><option value="charcoal">Графитовый</option></select></label>
+            <label>Хвост<select id="sharedCatTail"><option value="swish">Машет</option><option value="up">Поднятый</option><option value="short">Короткий</option></select></label>
+            <label>Глаза<select id="sharedCatEyes"><option value="brown">Карие</option><option value="green">Зелёные</option><option value="blue">Голубые</option><option value="amber">Янтарные</option></select></label>
+            <button type="submit">Сохранить вид</button>
+          </form>
+          <form class="chat-pet-name-form" id="chatPetNameForm" hidden><label for="chatPetNameInput">Имя общего кота</label><input id="chatPetNameInput" maxlength="24" required><button type="submit">Сохранить</button><button id="cancelChatPetName" type="button">Отмена</button></form>
+        </aside>
+        <div class="messages" id="messages"><p class="bubble" data-time="21:20">Привет! ♡</p><p class="bubble mine" data-time="21:24" data-read="true">Привет! Как дела? ♡</p><p class="bubble" data-time="21:29">Всё супер! А у тебя? ☺</p></div>
+        <div class="composer-wrap" id="composerWrap">
+          <svg class="goo-filter-defs" aria-hidden="true"><filter id="attachmentGoo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur"/><feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="goo"/><feComposite in="SourceGraphic" in2="goo" operator="atop"/></filter></svg>
+          <div class="goo-menu" id="attachmentMenu" aria-hidden="true">
+            <div class="goo-blobs" aria-hidden="true"><span class="goo-blob"></span><span class="goo-blob"></span><span class="goo-blob"></span><span class="goo-blob"></span><span class="goo-blob"></span></div>
+            <button class="goo-action" type="button" data-attachment="photos" aria-label="Выбрать фото" title="Выбрать фото"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m20 15-4.5-4.5L6 19"/></svg></button>
+            <button class="goo-action" type="button" data-attachment="voice" aria-label="Записать голосовое сообщение" title="Голосовое сообщение"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg></button>
+            <button class="goo-action" type="button" data-attachment="camera" aria-label="Сфотографировать" title="Сфотографировать"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2L9 5h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg></button>
+            <button class="goo-action" type="button" data-attachment="circle" aria-label="Записать кружок" title="Записать кружок"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="13" height="12" rx="3"/><path d="m16.5 10 4-2v8l-4-2z"/><circle cx="10" cy="12" r="2.3"/></svg></button>
+            <button class="goo-action" type="button" data-attachment="location" aria-label="Поделиться геолокацией" title="Геолокация"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.5"/></svg></button>
+          </div>
+          <form class="message-form" id="messageForm">
+            <button class="attach-button" id="attachmentToggle" type="button" aria-label="Открыть вложения" aria-controls="attachmentMenu" aria-expanded="false">＋</button>
+            <input id="messageInput" placeholder="Сообщение…" aria-label="Сообщение">
+            <button class="send-button" aria-label="Отправить">➤</button>
+          </form>
+          <div class="circle-draft-strip" id="circleDraftStrip" hidden><button class="circle-draft-preview" id="previewCircleDraft" type="button"><span class="circle-draft-icon" aria-hidden="true">▶</span><span id="circleDraftLabel">Кружок готов — проверить</span></button><button class="circle-draft-discard" id="discardCircleDraft" type="button" aria-label="Удалить черновик кружка">×</button></div>
+          <input id="cameraPicker" class="attachment-picker" type="file" accept="image/*" capture="environment" aria-label="Сфотографировать">
+          <input id="photoPicker" class="attachment-picker" type="file" accept="image/*" multiple aria-label="Выбрать фотографии">
+          <p class="recording-hint" id="recordingHint" aria-live="polite" hidden>● Идёт запись… нажми микрофон ещё раз, чтобы отправить</p>
+          <dialog class="circle-record-dialog" id="circleRecordDialog" aria-labelledby="circleRecordTitle">
+            <section class="circle-record-surface">
+              <header class="media-preview-header"><h2 id="circleRecordTitle">Записать кружок</h2><button class="media-preview-close" id="closeCircleRecord" type="button" aria-label="Отменить">×</button></header>
+              <div class="circle-camera-frame"><video id="circleCameraPreview" autoplay muted playsinline></video><span class="circle-camera-placeholder" id="circleCameraPlaceholder">Камера выключена</span><span class="circle-record-indicator" id="circleRecordIndicator" hidden>● <span id="circleRecordTime">00:00</span></span></div>
+              <p class="circle-record-status" id="circleRecordStatus" role="status">Нажми «Начать запись», чтобы включить камеру.</p>
+              <div class="circle-record-controls"><button class="button secondary" id="cancelCircleRecord" type="button">Отмена</button><button class="button primary" id="startCircleRecord" type="button">Начать запись</button></div>
+            </section>
+          </dialog>
+          <dialog class="media-preview-dialog" id="mediaPreviewDialog" aria-labelledby="mediaPreviewTitle">
+            <div class="media-preview-surface">
+              <header class="media-preview-header"><h2 id="mediaPreviewTitle">Проверь фото</h2><button class="media-preview-close" id="cancelMediaPreview" type="button" aria-label="Отменить">×</button></header>
+              <div class="media-preview-list" id="mediaPreviewList"></div>
+              <div class="media-preview-confirm">
+                <button class="hold-send" id="holdSendButton" type="button" aria-label="Удерживай, чтобы отправить фото">
+                  <span class="hold-send-label hold-send-base"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-8-8 18-2.5-7.5L3 11Z"/><path d="M10.5 13.5 15 9"/></svg><span>Удерживай, чтобы отправить</span></span>
+                  <span class="hold-send-fill" id="holdSendFill"></span>
+                  <span class="hold-send-label hold-send-invert" id="holdSendInvert" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2.5-7.5L3 11Z"/><path d="M10.5 13.5 15 9"/></svg><span>Удерживай, чтобы отправить</span></span>
+                  <svg class="hold-send-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                </button>
+                <p class="media-preview-hint" id="mediaPreviewHint">Отпусти раньше — отправка отменится</p>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </section>
+      <section class="app-panel pet-panel" data-panel="pet" id="petPanel" hidden>
+        <h1>Мой питомец</h1>
+        <p class="settings-description">Настрой кота-компаньона: он будет подпрыгивать рядом с твоим именем.</p>
+        <article class="pet-preview-card">
+          <div class="pet-cat-showcase" id="petShowcase" data-pet-cat aria-label="Кот-компаньон"></div>
+          <div><h2 id="petShowcaseName">Мурчик</h2><p>Можно менять его внешний вид ниже.</p></div>
+        </article>
+        <form class="pet-name-form" id="petNameForm"><label for="petName">Имя кота</label><div class="pet-name-input-row"><input id="petName" maxlength="24" required><button class="button secondary" type="submit">Сохранить имя</button></div><p class="settings-notice" id="petNameNotice" role="status"></p></form>
+        <article class="pet-time-card"><b>Сегодня с питомцем: <span id="petOnlineToday">0 мин</span></b><p id="petDailyGoal">Цель на сегодня: 10 минут</p><progress id="petOnlineProgress" max="600" value="0"></progress></article>
+        <div class="pet-controls">
+          <label>Окрас<select id="petFur"><option value="gray">Серый котик</option><option value="cream">Кремовый</option><option value="pink">Розовый</option><option value="charcoal">Графитовый</option></select></label>
+          <label>Хвост<select id="petTail"><option value="swish">Длинный, машет</option><option value="up">Поднятый</option><option value="short">Короткий</option></select></label>
+          <label>Цвет глаз<select id="petEyes"><option value="brown">Карие</option><option value="green">Зелёные</option><option value="blue">Голубые</option><option value="amber">Янтарные</option></select></label>
+        </div>
+      </section>
+      <section class="app-panel calendar-panel" data-panel="calendar" id="calendarPanel" hidden>
+        <div class="panel-title"><h1>Календарь</h1></div>
+        <div class="calendar-layout">
+          <section class="calendar-card" aria-label="Календарь месяца">
+            <div class="calendar-heading"><button class="calendar-month-button" id="calendarPrevious" type="button" aria-label="Предыдущий месяц">‹</button><h2 id="calendarMonth"></h2><button class="calendar-month-button" id="calendarNext" type="button" aria-label="Следующий месяц">›</button></div>
+            <div class="calendar-weekdays" aria-hidden="true"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+            <div class="calendar-days" id="calendarDays" role="group" aria-label="Дни месяца"></div>
+          </section>
+          <section class="reminder-card">
+            <h2 id="selectedDateTitle"></h2>
+            <form id="reminderForm"><label for="reminderText">Напоминание</label><textarea id="reminderText" rows="3" placeholder="Запиши, что нужно не забыть…" required></textarea><button class="button primary" type="submit">Сохранить заметку</button></form>
+            <div class="reminders-heading"><h3>Записи на этот день</h3><p id="reminderEmpty">Пока нет напоминаний.</p><ul class="reminder-list" id="reminderList"></ul></div>
+          </section>
+        </div>
+      </section>
+      <section class="app-panel music-panel" data-panel="music" id="musicPanel" hidden>
+        <div class="music-soon"><strong>SOON</strong><span>(в разработке)</span></div>
+      </section>
+      <section class="app-panel news-panel" data-panel="news" id="newsPanel" hidden>
+        <div class="panel-title"><h1>Лента</h1><button class="icon-button" id="refreshNewsButton" type="button" aria-label="Обновить новости">↻</button></div>
+        <div class="feed-nav">
+          <button data-feed="all" aria-pressed="true">Все</button><button data-feed="following" aria-pressed="false">Подписки</button><button data-feed="team" aria-pressed="false">Команда</button>
+        </div>
+        <div class="feed-tools"><button id="myTimeline">Мой профиль</button>
+          <select aria-label="Период" id="newsAgeFilter"><option value="all">За всё время</option><option value="day">За сутки</option><option value="week">За неделю</option><option value="month">За месяц</option></select>
+        </div>
+        <details class="news-admin-panel" id="newsAdminPanel" hidden>
+          <summary>Панель разработчика</summary>
+          <form id="grantRoleForm" class="news-admin-form">
+            <label for="grantRoleUsername">Юзернейм пользователя</label>
+            <div class="news-admin-controls">
+              <input id="grantRoleUsername" required maxlength="25" autocomplete="off">
+              <label class="role-check"><input id="grantDeveloperRole" type="checkbox"> Разработчик</label>
+              <label class="role-check"><input id="grantSponsorRole" type="checkbox"> Спонсор</label>
+              <button type="submit" class="button primary">Выдать значок</button>
+            </div>
+            <p id="grantRoleNotice" role="status"></p>
+          </form>
+        </details>
+        <form class="news-compose" id="newsComposeForm" hidden>
+          <input id="newsTitle" maxlength="120" placeholder="Заголовок (необязательно)" aria-label="Заголовок">
+          <textarea id="newsBody" rows="2" maxlength="4000" required placeholder="Что нового?" aria-label="Текст публикации"></textarea>
+          <div class="post-actions"><small id="postTarget"></small><button class="button primary" id="publishNewsButton" type="submit">Опубликовать</button></div>
+          <p class="settings-notice" id="newsNotice" role="status"></p>
+        </form>
+        <p class="news-reader-note" id="newsReaderNote" hidden>Здесь публикуют разработчики и спонсоры Meanwhile.</p>
+        <div class="news-list" id="newsList" aria-live="polite"></div>
+        
+      </section>
+      <section class="app-panel settings-panel" data-panel="settings" id="settingsPanel" hidden>
+        <h1>Настройки</h1>
+        <nav class="settings-tabs" role="tablist" aria-label="Разделы настроек">
+          <button class="settings-tab selected" type="button" role="tab" aria-selected="true" data-settings-tab="my-profile">Мой профиль</button>
+          <button class="settings-tab" type="button" role="tab" aria-selected="false" data-settings-tab="security">Безопасность</button>
+          <button class="settings-tab" type="button" role="tab" aria-selected="false" data-settings-tab="merry">Merry Meanwhile</button>
+          <button class="settings-tab" type="button" role="tab" aria-selected="false" data-settings-tab="general">Общие</button>
+          <button class="settings-tab" type="button" role="tab" aria-selected="false" data-settings-tab="appearance">Оформление</button>
+          <button class="settings-tab" type="button" role="tab" aria-selected="false" data-settings-tab="privacy">Приватность</button>
+        </nav>
+        <section class="settings-content" data-settings-content="my-profile">
+          <h2>Мой профиль</h2>
+          <article class="own-profile-preview profile-card">
+            <div class="profile-person"><div class="profile-person-avatar" id="ownAvatarPreview" aria-hidden="true">К</div><div class="profile-identity"><h3 class="profile-name-line"><span id="ownNamePreview">Кирилл</span><span class="companion-mini" id="profilePetCat" data-pet-cat aria-hidden="true"></span></h3><p class="profile-handle-line"><span id="ownHandlePreview">@kirill</span><span class="developer-mark" id="ownDeveloperMark" hidden></span></p></div></div>
+            <p class="profile-bio" id="ownBioPreview"></p>
+            <p class="own-email-preview" id="ownEmailPreview" hidden></p>
+          </article>
+          <div class="avatar-setting"><input class="attachment-picker" id="avatarPicker" type="file" accept="image/*" aria-label="Выбрать фото профиля"><button class="button secondary" id="chooseAvatarButton" type="button">Выбрать фото профиля</button><p class="settings-description">Фото применится после предпросмотра и удержания кнопки подтверждения.</p></div>
+          <form class="settings-form" id="profileEditForm">
+            <div class="form-grid"><label>Отображаемое имя<input id="profileDisplayName" name="displayName" maxlength="32" required></label><label>Фамилия <span>(необязательно)</span><input id="profileSurname" name="surname" maxlength="48"></label></div>
+            <label>Юзернейм<input id="profileUsername" name="username" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required aria-describedby="usernameHint"><small id="usernameHint">3–24 символа: латинские буквы, цифры или _</small></label>
+            <label>Описание<textarea id="profileBio" name="bio" rows="3" maxlength="180"></textarea></label>
+            <button class="button primary" type="submit">Сохранить профиль</button><p class="settings-notice" id="profileSaveNotice" role="status"></p>
+          </form>
+        </section>
+        <section class="settings-content" data-settings-content="security" hidden>
+          <h2>Безопасность</h2>
+          <div class="security-block">
+            <h3>Двухфакторная защита</h3>
+            <p id="factorState" role="status"></p>
+            <button type="button" class="button secondary" id="setupFactor">Подключить 2FA</button>
+            <form id="enrollForm" hidden>
+              <p id="enrollHelp">Отсканируй QR-код в приложении-аутентификаторе или добавь секрет вручную. Сохрани его в безопасном месте.</p>
+              <img id="factorQr" width="188" height="188" alt="QR 2FA">
+              <code id="factorSecret"></code>
+              <label for="setupCode">Код 2FA</label>
+              <input id="setupCode" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="off" required>
+              <button type="submit" class="button primary">Подтвердить</button>
+              <button type="button" class="auth-switch" id="cancelEnroll">Отмена</button>
+            </form>
+            <p class="notice" id="enrollNotice" role="status"></p>
+          </div>
+          <form class="security-block" id="savePassword">
+            <h3>Вход по юзернейму</h3>
+            <p>Почта остаётся обязательной. Задай пароль от 12 символов.</p>
+            <label for="newPassword">Новый пароль</label><input id="newPassword" type="password" minlength="12" maxlength="72" autocomplete="new-password" required>
+            <label for="repeatPassword">Повтори пароль</label><input id="repeatPassword" type="password" autocomplete="new-password" required>
+            <button class="button primary" type="submit">Сохранить пароль</button>
+            <p id="passwordNotice" class="notice" role="status"></p>
+          </form>
+        </section>
+        <section class="settings-content" data-settings-content="appearance" hidden>
+          <h2>Оформление</h2>
+          <p class="settings-description">Выбери фон для открытого чата или загрузи свой.</p>
+          <div class="wallpaper-options" role="group" aria-label="Обои чата">
+            <button class="wallpaper-choice wallpaper-rose" type="button" data-chat-wallpaper="rose" aria-pressed="true"><span>Розовый вечер</span></button>
+            <button class="wallpaper-choice wallpaper-lavender" type="button" data-chat-wallpaper="lavender" aria-pressed="false"><span>Лаванда</span></button>
+            <button class="wallpaper-choice wallpaper-ocean" type="button" data-chat-wallpaper="ocean" aria-pressed="false"><span>Океан</span></button>
+          </div>
+          <div class="wallpaper-upload"><input class="attachment-picker" id="wallpaperPicker" type="file" accept="image/*" aria-label="Загрузить фон чата"><button class="button secondary" id="chooseWallpaperButton" type="button">Загрузить фото для фона</button><button class="text-button" id="resetWallpaperButton" type="button">Убрать свой фон</button></div>
+        </section>
+        <section class="settings-content" data-settings-content="merry" hidden>
+          <h2>Merry Meanwhile</h2><p class="settings-description">Небольшие сезонные эффекты в чатах.</p>
+          <label class="setting-row"><span><b>Снег в чатах</b><small>Показывать падающие снежинки в списке и окне чата.</small></span><input class="toggle-input" id="snowToggle" type="checkbox" aria-label="Включить снег в чатах"></label>
+        </section>
+        <section class="settings-content" data-settings-content="general" hidden>
+          <h2>Общие</h2>
+          <div class="settings-form"><label>Язык<select id="languageSetting"><option value="ru">Русский</option><option value="en">English</option></select></label><label>Регион<select id="regionSetting"><option value="ru">Россия</option><option value="kz">Казахстан</option><option value="by">Беларусь</option><option value="other">Другой</option></select></label></div>
+          <div class="setting-row"><span><b>Календарь и напоминания</b><small>Выбирай день и сохраняй заметки к нему.</small></span><button class="text-button inline-button" type="button" data-open-calendar>Открыть календарь →</button></div>
+        </section>
+        <section class="settings-content" data-settings-content="privacy" hidden>
+          <h2>Приватность</h2>
+          <p class="settings-description">Выбери, кому доступна каждая часть профиля и общения.</p>
+          <div class="privacy-list">
+            <label class="privacy-row"><span>Номер телефона</span><select id="privacyPhoneNumber"><option value="everybody">Все</option><option value="contacts">Мои контакты</option><option value="nobody">Никто</option></select></label>
+            <label class="privacy-row"><span>Был(а) в сети и онлайн</span><select id="privacyLastSeen"><option value="everybody">Все</option><option value="contacts">Мои контакты</option><option value="nobody">Никто</option></select></label>
+            <label class="privacy-row"><span>Фото профиля</span><select id="privacyPhotos"><option value="everybody">Все</option><option value="contacts">Мои контакты</option><option value="nobody">Никто</option></select></label>
+            <label class="privacy-row"><span>Пересланные сообщения</span><select id="privacyForwarded"><option value="everybody">Все</option><option value="contacts">Мои контакты</option><option value="nobody">Никто</option></select></label>
+            <label class="privacy-row"><span>Звонки</span><select id="privacyCalls"><option value="everybody">Все</option><option value="contacts">Мои контакты</option><option value="nobody">Никто</option></select></label>
+            <label class="privacy-row"><span>Голосовые сообщения</span><select id="privacyVoice"><option value="everybody">Все</option><option value="contacts">Мои контакты</option><option value="nobody">Никто</option></select></label>
+            <label class="privacy-row"><span>Сообщения</span><select id="whoCanMessageSetting"><option value="everybody">Все</option><option value="contacts">Мои контакты</option><option value="nobody">Никто</option></select></label>
+            <label class="privacy-row"><span>День рождения</span><select id="privacyBirthday"><option value="everybody">Все</option><option value="contacts">Мои контакты</option><option value="nobody">Никто</option></select></label>
+            <label class="privacy-row"><span>Подарки</span><select id="privacyGifts"><option value="everybody">Все</option><option value="contacts">Мои контакты</option><option value="nobody">Никто</option></select></label>
+            <label class="privacy-row"><span>Описание</span><select id="privacyBio"><option value="everybody">Все</option><option value="contacts">Мои контакты</option><option value="nobody">Никто</option></select></label>
+            <label class="privacy-row"><span>Сохранённая музыка</span><select id="privacyMusic"><option value="everybody">Все</option><option value="contacts">Мои контакты</option><option value="nobody">Никто</option></select></label>
+            <label class="privacy-row"><span>Приглашения</span><select id="privacyInvites"><option value="everybody">Все</option><option value="contacts">Мои контакты</option><option value="nobody">Никто</option></select></label>
+            <label class="privacy-row"><span>Почта регистрации</span><select id="privacyEmail"><option value="everybody">Все</option><option value="contacts">Мои контакты</option><option value="nobody">Никто</option></select></label>
+          </div>
+        </section>
+        <button class="button secondary settings-sign-out" id="signOutButton">Выйти</button>
+      </section>
+      <dialog class="create-chat-dialog" id="createChatDialog" aria-labelledby="createChatTitle">
+        <form class="create-chat-form" id="createChatForm">
+          <div class="create-chat-heading"><h2 id="createChatTitle">Создать группу или канал</h2><button class="dialog-close" id="closeCreateChat" type="button" aria-label="Закрыть">×</button></div>
+          <label for="newChatType">Что создаём?</label>
+          <select id="newChatType" name="type"><option value="group">Группа</option><option value="channel">Канал</option></select>
+          <p class="create-chat-hint" id="newChatHint">Группа — общий чат, где участники могут переписываться.</p>
+          <label for="newChatName">Название</label><input id="newChatName" name="name" maxlength="48" placeholder="Например, Друзья" required>
+          <label for="newChatDescription">Описание <span>(необязательно)</span></label><textarea id="newChatDescription" name="description" rows="3" maxlength="180" placeholder="О чём этот чат?"></textarea>
+          <button class="button primary" type="submit">Создать</button>
+        </form>
+      </dialog>
+      <section class="app-panel" data-panel="profile" id="profilesPanel" hidden>
+        <div class="panel-title"><h1>Пользователи</h1></div>
+        <button class="my-page-link" id="myPage">Мой профиль</button>
+        <input class="search user-search" id="userSearch" type="search" autocomplete="off" placeholder="Найти по @юзернейму" aria-label="Найти по @юзернейму">
+        <div class="profile-directory" id="profileDirectory"></div>
+        <p class="user-search-empty" id="userSearchEmpty" hidden>Пользователь не найден.</p>
+        <button class="button secondary sign-out-button" id="profileSignOutButton">Выйти</button>
+      </section>
+      <section class="app-panel user-profile-panel" id="userProfilePanel" hidden>
+        <button class="profile-back" id="profileBack" type="button">Назад</button>
+        <div id="profileCardSlot"></div>
+        <h2 class="timeline-heading">Публикации</h2><div id="profilePosts" class="news-list"></div>
+      </section>
+      <nav class="bottom-nav"><button class="selected" data-tab="chats">◉<span>Чаты</span></button><button data-tab="news">▤<span>Новости</span></button><button data-tab="music">♫<span>Музыка</span></button><button data-tab="settings">⚙<span>Настройки</span></button><button data-tab="profile">♙<span>Профиль</span></button></nav>
+    </section>
+    <dialog class="crypto-recovery-dialog" id="cryptoRecoveryDialog" aria-labelledby="cryptoRecoveryTitle">
+      <form class="crypto-recovery-form" id="cryptoRecoveryForm">
+        <h2 id="cryptoRecoveryTitle">Ключ шифрования чатов</h2>
+        <p id="cryptoRecoveryDescription"></p>
+        <code id="cryptoRecoveryCode" hidden></code>
+        <label><span id="cryptoRecoveryInputLabel">Ключ восстановления</span><input id="cryptoRecoveryInput" autocomplete="off" spellcheck="false" required></label>
+        <p class="crypto-recovery-error" id="cryptoRecoveryError" role="alert"></p>
+        <button class="button primary" id="cryptoRecoverySubmit" type="submit">Продолжить</button>
+      </form>
+    </dialog>
+    <dialog class="profile-onboarding-dialog" id="profileOnboardingDialog" aria-labelledby="profileOnboardingTitle">
+      <form class="profile-onboarding-form" id="profileOnboardingForm">
+        <p class="eyebrow">Последний шаг</p>
+        <h2 id="profileOnboardingTitle">Как тебя зовут?</h2>
+        <p class="subtext">Имя увидят другие пользователи. Фамилию можно не указывать.</p>
+        <label for="onboardingFirstName">Имя</label>
+        <input id="onboardingFirstName" name="firstName" maxlength="32" autocomplete="given-name" required>
+        <label for="onboardingSurname">Фамилия <span>(необязательно)</span></label>
+        <input id="onboardingSurname" name="surname" maxlength="48" autocomplete="family-name">
+        <label for="onboardingUsername">Юзернейм</label>
+        <input id="onboardingUsername" name="username" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="например, pre1ent" required aria-describedby="onboardingUsernameHint">
+        <small class="onboarding-username-hint" id="onboardingUsernameHint">3–24 символа: латинские буквы, цифры или _</small>
+        <p class="profile-onboarding-error" id="profileOnboardingError" role="alert"></p>
+        <button class="button primary" id="profileOnboardingSubmit" type="submit">Продолжить</button>
+      </form>
+    </dialog>
+    <footer>Meanwhile · ранняя версия</footer>
+  </main>
+
+  <script defer src="app.bundle.js?v=aurora31"></script>
+</body>
+</html>

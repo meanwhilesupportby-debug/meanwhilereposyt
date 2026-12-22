@@ -1,0 +1,12 @@
+{
+  "appId": "com.meanwhile.chat",
+  "appName": "Meanwhile",
+  "webDir": "native-www",
+  "ios": {
+    "contentInset": "never",
+    "preferredContentMode": "mobile"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
