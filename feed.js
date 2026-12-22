@@ -4,6 +4,7 @@ export function createFeed({ db, me, authorPage, avatar, badges, staff, t }) {
   const period = el('newsAgeFilter');
   const groups = document.querySelectorAll('[data-feed]');
   let stream = 'all';
+  let editingPostId = null;
   const revisions = new WeakMap();
   const reactions = [
     ['like','Нравится','M7 10v11H3V10zm0 0 5-7c2 0 3 2 2 5l-.5 2H20q2 0 1 4l-2 6q-.5 1-2 1H7'],
@@ -41,6 +42,33 @@ export function createFeed({ db, me, authorPage, avatar, badges, staff, t }) {
     author.onclick = () => authorPage(user,'news');
     if (inProfile) author.disabled = true;
     card.append(author);
+    if (post.author_id === me.id || staff(me.id)) {
+      const manage = node('div','post-manage');
+      const edit = node('button','post-manage-button',t('Редактировать'));
+      const remove = node('button','post-manage-button danger',t('Удалить'));
+      edit.type = remove.type = 'button';
+      edit.onclick = () => {
+        if (inProfile) { document.querySelector('[data-tab="news"]')?.click(); }
+        stream = post.audience === 'team' ? 'team' : 'all';
+        controls();
+        editingPostId = post.id;
+        el('newsTitle').value = post.title === post.body.slice(0,100) ? '' : post.title;
+        el('newsBody').value = post.body;
+        el('publishNewsButton').textContent = t('Сохранить изменения');
+        form.hidden = false;
+        form.scrollIntoView({behavior:'smooth',block:'center'});
+        el('newsBody').focus();
+      };
+      remove.onclick = async () => {
+        if (!window.confirm(t('Удалить эту публикацию?'))) return;
+        remove.disabled = true;
+        const {error} = await db.from('announcements').delete().eq('id',post.id);
+        if (error) { remove.disabled = false; errorBox.textContent = t('Не удалось удалить публикацию.'); return; }
+        await load(inProfile ? post.author_id : null);
+      };
+      manage.append(edit,remove);
+      card.append(manage);
+    }
     if (post.audience === 'team') card.append(node('span','team-label',t('От команды')));
     if (post.title !== post.body.slice(0,100)) card.append(node('h3','post-title',post.title));
     card.append(node('p','post-copy',post.body));
@@ -110,6 +138,8 @@ export function createFeed({ db, me, authorPage, avatar, badges, staff, t }) {
     }
   }
   groups.forEach(button => button.onclick = () => {
+    editingPostId = null;
+    el('publishNewsButton').textContent = t('Опубликовать');
     stream = button.dataset.feed;
     el('newsNotice').textContent = '';
     controls();
@@ -124,13 +154,16 @@ export function createFeed({ db, me, authorPage, avatar, badges, staff, t }) {
     const publish = el('publishNewsButton');
     if (!body || (team && !staff(me.id)) || publish.disabled) return;
     publish.disabled = true;
-    const {error} = await db.from('announcements').insert({
-      author_id:me.id, title:el('newsTitle').value.trim() || body.slice(0,100).replace(/[\uD800-\uDBFF]$/, ''),
-      body, audience:team ? 'team' : 'community'
-    });
+    const values = { title:el('newsTitle').value.trim() || body.slice(0,100).replace(/[\uD800-\uDBFF]$/, ''), body, audience:team ? 'team' : 'community' };
+    const result = editingPostId
+      ? await db.from('announcements').update(values).eq('id',editingPostId).select('id').single()
+      : await db.from('announcements').insert({author_id:me.id,...values});
+    const {error} = result;
     publish.disabled = false;
     el('newsNotice').textContent = error ? t('Не удалось опубликовать. Попробуй ещё раз.') : t('Новость опубликована.');
     if (error) return;
+    editingPostId = null;
+    el('publishNewsButton').textContent = t('Опубликовать');
     form.reset();
     await load();
   };
