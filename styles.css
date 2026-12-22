@@ -1002,3 +1002,55 @@ button.secondary, .button.secondary { background-color: #fff; color: var(--theme
 #appView .root-only-control{display:inline-flex}
 #appView .root-only-control[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){#appView .command-search *{animation:none!important;transition:none!important}}
+
+/* Keep message metadata on its own row below the text. */
+#appView .conversation .bubble{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  padding-bottom:9px!important;
+}
+#appView .conversation .bubble .message-meta{
+  position:static!important;
+  inset:auto!important;
+  align-self:flex-end;
+  display:inline-flex;
+  width:max-content;
+  max-width:100%;
+  margin:4px 0 0!important;
+  min-height:13px;
+  line-height:1;
+  white-space:nowrap;
+}
+#appView .conversation .bubble .message-meta .message-time{
+  position:static!important;
+  inset:auto!important;
+  display:inline-block;
+  line-height:1;
+}
+#appView .conversation .bubble .message-meta .message-checks{
+  position:relative;
+  inset:auto!important;
+  flex:none;
+}
+
+/* Place the sidebar collapse arrow below the navigation items. */
+#appView .app-sidebar{
+  position:fixed;
+  padding-bottom:54px!important;
+}
+#appView .app-sidebar .collapse-button{
+  position:absolute!important;
+  top:auto!important;
+  bottom:8px;
+  left:50%;
+  z-index:2;
+  margin:0!important;
+  transform:translateX(-50%);
+}
+#appView .app-sidebar.collapsed .app-header{
+  height:0;
+  min-height:0;
+  margin:0;
+  padding:0;
+}
