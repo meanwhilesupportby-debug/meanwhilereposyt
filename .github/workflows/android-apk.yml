@@ -46,7 +46,7 @@ jobs:
           package = json.loads(pathlib.Path("package.json").read_text())
           gradle_file = pathlib.Path("android/app/build.gradle")
           gradle = gradle_file.read_text()
-          gradle, code_count = re.subn(r"versionCode\\s+\\d+", f"versionCode {os.environ['BUILD_NUMBER']}", gradle, count=1)
+          gradle, code_count = re.subn(r"versionCode\s+\d+", f"versionCode {os.environ['BUILD_NUMBER']}", gradle, count=1)
           gradle, name_count = re.subn(r"versionName\\s+['\"][^'\"]+['\"]", f'versionName "{package["version"]}"', gradle, count=1)
           if code_count != 1 or name_count != 1:
               raise SystemExit("Could not set generated Android version fields")
