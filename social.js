@@ -54,13 +54,27 @@ function crop(file){
 }
 export function socialUI(db,me,show,profilePage,avatar){
  const app=$('appView'),nav=el('nav','mwNav'),screen=el('section','mwScreen'),list=el('div','mwList');
- screen.hidden=true;screen.append(list);app.append(screen,nav);
+ screen.hidden=true;screen.append(list);app.append(screen);
+ nav.id='mwDock';
+ nav.setAttribute('aria-label','Разделы Meanwhile');
+ function syncDock(){
+   nav.hidden=app.hidden;
+   const keyboard=window.visualViewport && window.visualViewport.height < window.innerHeight-120 && document.activeElement?.matches('input,textarea');
+   document.documentElement.classList.toggle('mwTyping',Boolean(keyboard));
+ }
+ syncDock();
+ document.body.append(nav);
+ new MutationObserver(syncDock).observe(app,{attributes:true,attributeFilter:['hidden']});
+ window.visualViewport?.addEventListener('resize',syncDock);
+ document.addEventListener('focusin',syncDock);
+ document.addEventListener('focusout',()=>requestAnimationFrame(syncDock));
  const bucket=db.storage.from('reels'), columns='*,profiles!author_id(id,first_name,last_name,username,bio,avatar_url)';
  let revision=0,mode='all',muted=true,activeVideo;
  const from=p=>({id:p.id,name:[p.first_name,p.last_name].filter(Boolean).join(' '),handle:'@'+p.username,bio:p.bio,avatarData:p.avatar_url,following:0,followers:0});
  const tabs=['news','reels','chats','profile','me'];
  const labels=['Лента','Reels','Чаты','Поиск','Мой профиль'];
  tabs.forEach((key,i)=>nav.append(btn(labels[i],()=>{
+  if(!$('conversationPanel').hidden)$('backToChats').click();
   if(key==='me')profilePage(me,'chats');
   else if(key==='reels')watch();
   else {show(key);if(key==='profile'&&$('userSearchPanel').hidden)$('userSearchTrigger').click()}

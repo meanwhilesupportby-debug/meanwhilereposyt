@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="meanwhile-avatar.png">
   <link rel="preconnect" href="https://ygmgqkbqlzvzpzlwzfhp.supabase.co" crossorigin>
   <title>Meanwhile</title>
-  <link rel="stylesheet" href="styles.css?v=social12">
+  <link rel="stylesheet" href="styles.css?v=dock13">
 <style>
   html.web-client #appView.app-card[hidden] { display:none!important }
   html.web-chat, html.web-chat body, html.web-chat body .shell {
@@ -57,7 +57,7 @@
   html.web-chat #appView #conversationPanel #composerWrap {
     position:relative!important; inset:auto!important; flex:none!important; width:100%!important;
     max-width:none!important; margin:0!important;
-    padding:6px max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))!important;
+    padding:6px max(10px,env(safe-area-inset-right)) var(--mw-composer-bottom, max(8px,env(safe-area-inset-bottom))) max(10px,env(safe-area-inset-left))!important;
   }
   html.web-chat #appView #messageForm { width:100%!important; max-width:none!important; margin:0!important }
   html.web-chat #appView #messageInput { min-width:0; font-size:16px }
@@ -482,7 +482,7 @@
     <footer>Meanwhile · ранняя версия</footer>
   </main>
 
-  <script defer src="app.bundle.js?v=social12"></script>
-  <script src="command-search.js?v=social12" defer></script>
+  <script defer src="app.bundle.js?v=dock13"></script>
+  <script src="command-search.js?v=dock13" defer></script>
 </body>
 </html>
