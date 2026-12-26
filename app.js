@@ -4,7 +4,28 @@ import { createFeed } from './feed.js';
 import { setupSecurity } from './security.js';
 import { createClient } from '@supabase/supabase-js';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.js';
+// Retry only idempotent reads. Never replay a message, login, upload or mutation.
+async function resilientFetch(input, init = {}) {
+  const url = new URL(input.url || input, location.href);
+  const method = (init.method || input.method || 'GET').toUpperCase();
+  const rpc = /^\/rest\/v1\/rpc\/(mw_timeline|mw_chat_previews|get_chat_profiles|reel_counts|admin_is_panel_admin)$/;
+  const read = url.origin === new URL(SUPABASE_URL).origin &&
+    ((['GET','HEAD'].includes(method) && url.pathname.startsWith('/rest/v1/')) ||
+     (method === 'POST' && rpc.test(url.pathname) && typeof init.body === 'string'));
+  if (!read) return fetch(input,init);
+  const signal = init.signal || input.signal;
+  try {
+    const response = await fetch(input,init);
+    if (![502,503,504].includes(response.status) || signal?.aborted) return response;
+    response.body?.cancel().catch(()=>{});
+  } catch (error) {
+    if (signal?.aborted || error.name !== 'TypeError') throw error;
+  }
+  await new Promise(resolve=>setTimeout(resolve,350+Math.random()*350));
+  return fetch(input,init);
+}
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  global: { fetch: resilientFetch },
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storage: localStorage },
 });
 
@@ -753,11 +774,14 @@ async function finishAuthenticatedSession(user) {
   const isSessionRestore = !document.getElementById('sessionRestoreView').hidden;
   currentUser.id = user.id;
   currentUser.email = user.email || submittedEmail;
-  await Promise.all([loadVerifiedDevelopers(),loadPanelAdminStatus()]);
+  const [{data:existingProfile,error:lookupError}] = await Promise.all([
+    supabase.from('profiles')
+    .select('first_name,last_name,username,bio,avatar_url').eq('id', user.id).maybeSingle(),
+    loadVerifiedDevelopers(), loadPanelAdminStatus()
+  ]);
   if (isSessionRestore && sessionRestoreAbandoned) return;
   isDeveloper = isVerifiedDeveloper(currentUser.id);
-  const { data: existingProfile, error: lookupError } = await supabase.from('profiles')
-    .select('first_name,last_name,username,bio,avatar_url').eq('id', user.id).maybeSingle();
+
   if (isSessionRestore && sessionRestoreAbandoned) return;
   if (lookupError) throw lookupError;
   const needsName = !existingProfile?.first_name || existingProfile.first_name === 'Пользователь';
