@@ -1,10 +1,21 @@
-export function createFeed({ db, me, authorPage, avatar, badges, staff, t }) {
+export function createFeed({ db, me, authorPage, avatar, badges, admin, staff, t }) {
   const el = id => document.getElementById(id);
   const form = el('newsComposeForm');
   const period = el('newsAgeFilter');
   const groups = document.querySelectorAll('[data-feed]');
   let stream = 'all';
   let editingPostId = null;
+  const cancel=node('button','post-manage-button',t('Отмена'));
+  cancel.type='button';
+  cancel.hidden=true;
+  cancel.onclick=()=>{
+    editingPostId=null;
+    cancel.hidden=true;
+    form.reset();
+    el('publishNewsButton').textContent=t('Опубликовать');
+    controls();
+  };
+  el('publishNewsButton').before(cancel);
   const revisions = new WeakMap();
   const reactions = [
     ['like','Нравится','M7 10v11H3V10zm0 0 5-7c2 0 3 2 2 5l-.5 2H20q2 0 1 4l-2 6q-.5 1-2 1H7'],
@@ -42,16 +53,16 @@ export function createFeed({ db, me, authorPage, avatar, badges, staff, t }) {
     author.onclick = () => authorPage(user,'news');
     if (inProfile) author.disabled = true;
     card.append(author);
-    if (post.author_id === me.id || staff(me.id)) {
+    if (post.author_id === me.id || admin()) {
       const manage = node('div','post-manage');
       const edit = node('button','post-manage-button',t('Редактировать'));
       const remove = node('button','post-manage-button danger',t('Удалить'));
       edit.type = remove.type = 'button';
       edit.onclick = () => {
         if (inProfile) { document.querySelector('[data-tab="news"]')?.click(); }
-        stream = post.audience === 'team' ? 'team' : 'all';
+        stream = post.audience === 'team' ? 'team' : 'all'; void load();
         controls();
-        editingPostId = post.id;
+        editingPostId = post.id; cancel.hidden=false;
         el('newsTitle').value = post.title === post.body.slice(0,100) ? '' : post.title;
         el('newsBody').value = post.body;
         el('publishNewsButton').textContent = t('Сохранить изменения');
@@ -62,8 +73,9 @@ export function createFeed({ db, me, authorPage, avatar, badges, staff, t }) {
       remove.onclick = async () => {
         if (!window.confirm(t('Удалить эту публикацию?'))) return;
         remove.disabled = true;
-        const {error} = await db.from('announcements').delete().eq('id',post.id);
+        const {error} = await db.from('announcements').delete().eq('id',post.id).select('id').single();
         if (error) { remove.disabled = false; errorBox.textContent = t('Не удалось удалить публикацию.'); return; }
+        if(editingPostId===post.id) cancel.click();
         await load(inProfile ? post.author_id : null);
       };
       manage.append(edit,remove);
@@ -138,7 +150,7 @@ export function createFeed({ db, me, authorPage, avatar, badges, staff, t }) {
     }
   }
   groups.forEach(button => button.onclick = () => {
-    editingPostId = null;
+    if(editingPostId)cancel.click();
     el('publishNewsButton').textContent = t('Опубликовать');
     stream = button.dataset.feed;
     el('newsNotice').textContent = '';
@@ -152,17 +164,17 @@ export function createFeed({ db, me, authorPage, avatar, badges, staff, t }) {
     const team = stream === 'team';
     const body = el('newsBody').value.trim();
     const publish = el('publishNewsButton');
-    if (!body || (team && !staff(me.id)) || publish.disabled) return;
+    if (!body || (!editingPostId && team && !staff(me.id)) || publish.disabled) return;
     publish.disabled = true;
     const values = { title:el('newsTitle').value.trim() || body.slice(0,100).replace(/[\uD800-\uDBFF]$/, ''), body, audience:team ? 'team' : 'community' };
     const result = editingPostId
-      ? await db.from('announcements').update(values).eq('id',editingPostId).select('id').single()
+      ? await db.from('announcements').update({title:values.title,body}).eq('id',editingPostId).select('id').single()
       : await db.from('announcements').insert({author_id:me.id,...values});
     const {error} = result;
     publish.disabled = false;
     el('newsNotice').textContent = error ? t('Не удалось опубликовать. Попробуй ещё раз.') : t('Новость опубликована.');
     if (error) return;
-    editingPostId = null;
+    if(editingPostId)cancel.click();
     el('publishNewsButton').textContent = t('Опубликовать');
     form.reset();
     await load();

@@ -1,3 +1,4 @@
+import {socialUI} from './social.js';
 import { webTyping, webCalls } from './web-chat.js';
 import { createFeed } from './feed.js';
 import { setupSecurity } from './security.js';
@@ -22,17 +23,17 @@ const sponsorUserIds = new Set();
 function isVerifiedDeveloper(userId) { return developerUserIds.has(userId); }
 function isVerifiedSponsor(userId) { return sponsorUserIds.has(userId); }
 async function loadVerifiedDevelopers() {
-  const { data, error } = await supabase.from('developer_accounts').select('user_id');
+  const [{data,error},mainDevelopers,sponsors]=await Promise.all(
+    ['developer_accounts','main_developer_accounts','sponsor_accounts'].map(table=>supabase.from(table).select('user_id'))
+  );
   if (error) throw error;
   developerUserIds.clear();
   developerUserIds.add(DEVELOPER_USER_ID);
   (data || []).forEach(row => developerUserIds.add(row.user_id));
-  const mainDevelopers = await supabase.from('main_developer_accounts').select('user_id');
   if (mainDevelopers.error) throw mainDevelopers.error;
   mainDeveloperUserIds.clear();
   mainDeveloperUserIds.add(DEVELOPER_USER_ID);
   (mainDevelopers.data || []).forEach(row => mainDeveloperUserIds.add(row.user_id));
-  const sponsors = await supabase.from('sponsor_accounts').select('user_id');
   if (sponsors.error) throw sponsors.error;
   sponsorUserIds.clear();
   (sponsors.data || []).forEach(row => sponsorUserIds.add(row.user_id));
@@ -752,8 +753,7 @@ async function finishAuthenticatedSession(user) {
   const isSessionRestore = !document.getElementById('sessionRestoreView').hidden;
   currentUser.id = user.id;
   currentUser.email = user.email || submittedEmail;
-  await loadVerifiedDevelopers();
-  await loadPanelAdminStatus();
+  await Promise.all([loadVerifiedDevelopers(),loadPanelAdminStatus()]);
   if (isSessionRestore && sessionRestoreAbandoned) return;
   isDeveloper = isVerifiedDeveloper(currentUser.id);
   const { data: existingProfile, error: lookupError } = await supabase.from('profiles')
@@ -805,6 +805,7 @@ async function finishAuthenticatedSession(user) {
   startActivityHeartbeat();
   subscribeToProfileUpdates();
   await loadCloudProfiles();
+  social.route();
 }
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder();
@@ -1174,6 +1175,8 @@ function setAvatarContent(element, user) {
     return;
   }
   const image = document.createElement('img');
+  image.decoding='async';
+  image.loading='lazy';
   image.src = avatar;
   image.alt = '';
   image.addEventListener('error', () => {
@@ -1210,7 +1213,7 @@ function setDeveloperMark(element, isDeveloperUser) {
 }
 
 const { load: loadNews, controls: updateFeedControls } = createFeed({
-  db: supabase, me: currentUser, authorPage: openUserProfile, avatar: setAvatarContent, t: localizedText,
+  admin:()=>isPanelAdmin, db: supabase, me: currentUser, authorPage: openUserProfile, avatar: setAvatarContent, t: localizedText,
   staff: id => isVerifiedDeveloper(id) || isVerifiedSponsor(id),
   badges(element, id) {
     if (isVerifiedDeveloper(id)) element.append(' ', developerMark(true));
@@ -1372,6 +1375,8 @@ function openMyTimeline(origin) {
 document.getElementById('myPage').onclick = () => openMyTimeline('profile');
 document.getElementById('myTimeline').onclick = () => openMyTimeline('news');
 async function openUserProfile(user, origin = 'profile') {
+  social.leave();
+  document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=true);
   profileOrigin = origin;
   const own = user.id === currentUser.id;
   if (own) {
@@ -1435,6 +1440,7 @@ async function openUserProfile(user, origin = 'profile') {
   const follow = card.querySelector('.profile-follow');
   const messageButton = card.querySelector('.profile-message');
   messageButton.hidden = privacySettings.whoCanMessage === 'nobody';
+  social.profile(user,card,own);
   let following = false;
   let followSaving = false;
   let spring = { x: 0, velocity: 0, target: 0 };
@@ -1550,6 +1556,7 @@ async function signOut() {
 document.getElementById('profileSignOutButton').addEventListener('click', signOut);
 
 function showTab(tab) {
+  social.tab(tab);
   document.getElementById('conversationPanel').hidden = true;
   document.getElementById('userProfilePanel').hidden = true;
   document.getElementById('chatListPanel').hidden = tab !== 'chats';
@@ -1570,7 +1577,7 @@ function showTab(tab) {
     void loadNews();
     void loadVerifiedDevelopers().then(() => {
       isDeveloper = isVerifiedDeveloper(currentUser.id);
-      document.getElementById('newsAdminPanel').hidden = !isDeveloper;
+      document.getElementById('newsAdminPanel').hidden = !isPanelAdmin;
       updateFeedControls();
     }).catch(() => message('newsNotice', 'Не удалось обновить значки.', true));
   }
@@ -1831,13 +1838,15 @@ profileFormFields.username.addEventListener('input', () => profileFormFields.use
 
 const avatarPicker = document.getElementById('avatarPicker');
 document.getElementById('chooseAvatarButton').addEventListener('click', () => avatarPicker.click());
-avatarPicker.addEventListener('change', () => {
-  if (avatarPicker.files?.length) openMediaPreview(avatarPicker.files, {
-    title: 'Проверь фото профиля', holdLabel: 'Удерживай, чтобы установить',
-    onConfirm: async file => {
+avatarPicker.addEventListener('change', async () => {
+  const file=avatarPicker.files[0];
+  avatarPicker.value='';
+  if (!file)return;
+  {
       const previousAvatar = currentUser.avatarData || '';
       try {
-        const avatarData = await imageFileToDataUrl(file, 640);
+        const avatarData = await social.crop(file);
+        if(!avatarData)return;
         const blob = await (await fetch(avatarData)).blob();
         const objectPath = `${currentUser.id}/avatar-${Date.now()}.jpg`;
         const { error: uploadError } = await supabase.storage.from('avatars').upload(objectPath, blob, {
@@ -1850,17 +1859,17 @@ avatarPicker.addEventListener('change', () => {
         if (profileError) throw profileError;
       } catch (error) {
         currentUser.avatarData = previousAvatar;
+        alert("Не удалось сохранить аватарку");
         message('profileSaveNotice', `Не удалось сохранить аватарку для других пользователей: ${error.message}`, true);
         return;
       }
       writeStored('meanwhile-profile', currentUser);
       demoUsers[0].avatarData = currentUser.avatarData;
+      social.refreshAvatar();
       updateOwnProfilePreview();
       renderUserDirectory();
       refreshMessageAvatars();
-    },
-  });
-  avatarPicker.value = '';
+    }
 });
 
 const wallpaperPicker = document.getElementById('wallpaperPicker');
@@ -2971,6 +2980,7 @@ window.__meanwhileOpenManualSignIn = (notice = '') => {
   requestAnimationFrame(() => document.getElementById('email').focus());
 };
 document.getElementById('restoreManualSignIn').addEventListener('click', () => window.__meanwhileOpenManualSignIn());
+const social=socialUI(supabase,currentUser,showTab,openUserProfile,setAvatarContent);
 if (!window.Capacitor?.isNativePlatform?.()) {
   webTyping();
   joinCall=webCalls(supabase,()=>({me:currentUser.id,peer:activeRecipientId}),id=>demoUsers.find(u=>u.id===id),

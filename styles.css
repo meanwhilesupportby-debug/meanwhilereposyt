@@ -1172,3 +1172,78 @@ button.secondary, .button.secondary { background-color: #fff; color: var(--theme
 .side-icon svg,.bottom-nav button>svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.bottom-nav button>svg{width:21px;height:21px;margin:auto}.bottom-nav button{align-content:center}
 @media(max-width:700px){.bottom-nav button>svg{width:22px;height:22px}}
 .post-manage{display:flex;justify-content:flex-end;gap:8px;margin:6px 0 12px}.post-manage-button{border:1px solid rgba(255,111,174,.27);border-radius:999px;background:rgba(255,255,255,.055);padding:7px 12px;color:#ffd9e8;font:inherit;font-size:12px;cursor:pointer}.post-manage-button.danger{color:#ff9ab6;border-color:rgba(255,90,120,.32)}.post-manage-button:disabled{opacity:.55}
+
+/* Meanwhile social */
+#appView.app-card #appSidebar.app-sidebar,#appView .bottom-nav,html.web-chat #appView .mwNav,#appView #userProfilePanel .timeline-heading{display:none!important}
+#appView .app-panel:not(.conversation){padding-bottom:calc(105px + env(safe-area-inset-bottom))!important}
+.mwNav,.mwScreen,.mwSheet,#userProfilePanel{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;--pink:#ff5798;color:white}
+body .mwBtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;background:none;color:white;border:0;padding:6px;font:inherit;font-weight:600;min-width:0}
+.mwBtn svg{display:block;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#appView .mwNav{position:fixed;z-index:500;left:50%;transform:translateX(-50%);bottom:calc(9px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);width:min(92vw,450px);background:#090b0ff5;box-shadow:0 6px 26px #0005;border:1px solid #ffffff20;border-radius:60px;padding:4px;box-sizing:border-box}
+.mwNav:before{content:'';position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/5);background:#42454a;border-radius:40px;transform:translateX(calc(var(--pos,2)*100%));transition:transform .35s cubic-bezier(.22,.85,.25,1.12)}
+.mwNav .mwBtn{height:48px;position:relative;border-radius:40px}
+.mwNav img,.mwMini img,.mwLarge img,#appView .mwPic img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%}
+.mwNav img{width:29px!important;height:29px!important;border:1.5px solid white}
+.mwNav [aria-current=true]:first-child svg{fill:white}
+#appView #userProfilePanel:not([hidden]){position:fixed!important;inset:0!important;overflow:auto!important;height:100dvh!important;width:100%!important;max-width:none!important;background:#0d1015!important;padding:calc(12px + env(safe-area-inset-top)) max(15px,calc(50vw - 325px)) 125px!important;display:block!important}
+#appView #userProfilePanel .public-profile{background:none!important;box-shadow:none!important;border:none!important;padding:0!important;margin:0!important;display:block!important;color:white}
+#userProfilePanel #profileBack{position:static;color:#b9bbc4;background:none;border:none;padding:6px;font-size:13px}
+.mwTop,.mwInfo,.mwActions,.mwSwitch,.mwSheet header,.mwSlide footer>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#userProfilePanel .mwTop p{font-size:21px;color:white!important;font-weight:750;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mwInfo{margin:24px 0 16px;gap:5%}
+.mwInfo>div{flex:1;min-width:0}
+#userProfilePanel .mwInfo h2{color:white!important;font-size:16px;margin:0 0 10px;text-align:left;overflow-wrap:anywhere}
+#userProfilePanel .mwInfo .profile-stats{display:flex;justify-content:space-between;padding:0;margin:0;gap:4px;border:none;background:none}
+#userProfilePanel .mwInfo .profile-stats p{margin:0;display:block;text-align:left;font-size:clamp(10px,3vw,13px);color:#e2e2e8!important}
+.mwInfo .profile-stats p:last-child{order:-1}
+#userProfilePanel .mwInfo b{display:block;font-size:18px;color:white!important}
+#userProfilePanel .mwPic{position:relative;width:clamp(70px,22vw,108px);aspect-ratio:1;border-radius:50%;padding:3px;background:linear-gradient(45deg,#ffbd69,#ff3787,#893afd)}
+#appView #userProfilePanel .mwPic .profile-person-avatar{width:100%!important;height:100%!important;margin:0!important;border-radius:50%!important;overflow:hidden;border:3px solid #0d1015;background:#402341;color:white;font-size:30px}
+.addPhoto:after{content:'+';position:absolute;right:0;bottom:0;background:white;color:black;border-radius:50%;width:26px;height:26px;font:bold 22px/26px Arial;border:2px solid #0d1015}
+#userProfilePanel .profile-bio{margin:12px 0;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+#appView #userProfilePanel .mwActions button,.mwSheet .mwBtn,.mwEmpty button{flex:1;border:0!important;background:#292c32!important;color:white!important;border-radius:11px!important;font-size:14px;font-weight:650;margin:0;padding:11px 6px!important}
+.mwSwitch{margin:16px 0;border-bottom:1px solid #ffffff22}
+.mwSwitch button{flex:1;color:#afb4bf;padding:12px 0;border-bottom:2px solid transparent}
+.mwSwitch button[aria-pressed=true]{color:white;border-color:white}
+.mwTiles:not([hidden]){display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.mwTiles button{aspect-ratio:3/4;background:linear-gradient(145deg,#663355,#221928);flex-direction:column;overflow:hidden}
+.mwTiles span{overflow:hidden;max-height:4em;overflow-wrap:anywhere;font-size:13px}
+.mwSheet{color-scheme:dark;margin:auto;padding:20px;border:1px solid #ffffff20;border-radius:24px;width:min(92vw,420px);background:#17191f;max-height:85dvh;overflow:auto}
+.mwSheet[open]{display:grid;gap:14px}
+.mwSheet header{font-size:19px;font-weight:bold}
+.mwSheet header button{flex:none;width:40px}
+.mwSheet::backdrop{background:#000b}
+.mwSheet canvas,.mwLarge{border-radius:50%;width:80%;margin:auto;touch-action:none;aspect-ratio:1}
+.mwSheet video{width:100%;max-height:35dvh}
+.mwSheet input,.mwSheet textarea{width:100%;min-width:0;background:#262932;color:white;accent-color:var(--pink);padding:10px;border:none;border-radius:12px}
+.mwSheet>*{min-width:0;overflow-wrap:anywhere}
+.mwSheet>button:first-of-type,.mwEmpty button{background:#d42670!important}
+.mwComments{max-height:40dvh;overflow:auto}
+.mwComments p{padding:9px 0}
+#appView .mwScreen{position:fixed;inset:0;z-index:450;background:#060608;height:100dvh}
+.mwScreen header{position:absolute;top:calc(12px + env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:center;font-size:21px;gap:10px}
+.mwScreen header button:first-child{position:absolute;left:12px}
+.mwScreen button[aria-pressed=false]{opacity:.64}
+.mwList{height:100%;overflow:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain}
+.mwSlide,.mwEmpty{height:100%;width:min(100%,560px);margin:auto;position:relative;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-content:center;justify-items:center;gap:18px}
+.mwSlide video,.mwSlide:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mwSlide:after{content:'';background:linear-gradient(#0007,transparent 25%,transparent 55%,#000c);pointer-events:none}
+.mwSlide aside,.mwSlide footer,.mwSlide>button,.mwState{position:absolute;z-index:1;filter:drop-shadow(0 1px 3px #0006)}
+.mwSlide aside{right:7px;bottom:calc(124px + env(safe-area-inset-bottom));display:grid;gap:clamp(0px,1.5vh,16px)}
+.mwSlide aside button{flex-direction:column;gap:3px;opacity:1!important;font-size:14px}
+.mwSlide aside [aria-pressed=true] svg{fill:var(--pink);stroke:var(--pink)}
+#appView .mwSlide footer{display:block!important;text-align:left;bottom:calc(84px + env(safe-area-inset-bottom));left:15px;right:16px;color:white!important;padding:0;margin:0;font-size:15px}
+.mwSlide footer>div{justify-content:start}
+.mwSlide footer p{margin:6px 55px 8px 0;max-height:14vh;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap}
+.mwSlide progress{width:100%;height:3px;accent-color:white}
+.mwMini{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#cc3479;border:1px solid white}
+.mwSlide>button{top:calc(62px + env(safe-area-inset-top));right:12px;font-size:12px;background:#1117;border-radius:15px}
+.mwState{align-self:center;justify-self:center;pointer-events:none}
+@media(max-height:520px){.mwSlide aside{display:flex;bottom:90px}.mwSlide footer{max-width:45%}}
+
+.mwTiles button{position:relative}
+.mwTiles img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mwTiles svg{position:relative;filter:drop-shadow(0 1px 5px #000)}
+.mwSlide footer button+button{border:1px solid #fff9;border-radius:9px;font-size:13px}
+#appView #userProfilePanel .mwInfo .profile-stats{flex-wrap:nowrap}
+#appView .mwScreen[hidden],#appView #profilePosts[hidden]{display:none!important}

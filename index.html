@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' data: blob: https://ygmgqkbqlzvzpzlwzfhp.supabase.co wss://ygmgqkbqlzvzpzlwzfhp.supabase.co; img-src 'self' data: blob: https://ygmgqkbqlzvzpzlwzfhp.supabase.co; media-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' data: blob: https://ygmgqkbqlzvzpzlwzfhp.supabase.co wss://ygmgqkbqlzvzpzlwzfhp.supabase.co; img-src 'self' data: blob: https://ygmgqkbqlzvzpzlwzfhp.supabase.co; media-src https://ygmgqkbqlzvzpzlwzfhp.supabase.co 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#090e18">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,8 +11,9 @@
   <meta name="apple-mobile-web-app-title" content="Meanwhile">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="meanwhile-avatar.png">
+  <link rel="preconnect" href="https://ygmgqkbqlzvzpzlwzfhp.supabase.co" crossorigin>
   <title>Meanwhile</title>
-  <link rel="stylesheet" href="styles.css?v=edge-to-edge-1">
+  <link rel="stylesheet" href="styles.css?v=social11">
 <style>
   html.web-client #appView.app-card[hidden] { display:none!important }
   html.web-chat, html.web-chat body, html.web-chat body .shell {
@@ -345,7 +346,7 @@
             <p class="profile-bio" id="ownBioPreview"></p>
             <p class="own-email-preview" id="ownEmailPreview" hidden></p>
           </article>
-          <div class="avatar-setting"><input class="attachment-picker" id="avatarPicker" type="file" accept="image/*" aria-label="Выбрать фото профиля"><button class="button secondary" id="chooseAvatarButton" type="button">Выбрать фото профиля</button><p class="settings-description">Фото применится после предпросмотра и удержания кнопки подтверждения.</p></div>
+          <div class="avatar-setting"><input class="attachment-picker" id="avatarPicker" type="file" accept="image/*" aria-label="Выбрать фото профиля"><button class="button secondary" id="chooseAvatarButton" type="button">Выбрать фото профиля</button><p class="settings-description">Перемести фото и выбери масштаб перед сохранением.</p></div>
           <form class="settings-form" id="profileEditForm">
             <div class="form-grid"><label>Отображаемое имя<input id="profileDisplayName" name="displayName" maxlength="32" required></label><label>Фамилия <span>(необязательно)</span><input id="profileSurname" name="surname" maxlength="48"></label></div>
             <label>Юзернейм<input id="profileUsername" name="username" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" required aria-describedby="usernameHint"><small id="usernameHint">3–24 символа: латинские буквы, цифры или _</small></label>
@@ -481,7 +482,7 @@
     <footer>Meanwhile · ранняя версия</footer>
   </main>
 
-  <script defer src="app.bundle.js?v=callinvite10"></script>
-  <script src="command-search.js?v=callinvite10" defer></script>
+  <script defer src="app.bundle.js?v=social11"></script>
+  <script src="command-search.js?v=social11" defer></script>
 </body>
 </html>
