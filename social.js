@@ -53,8 +53,11 @@ function crop(file){
  });
 }
 export function socialUI(db,me,show,profilePage,avatar){
- const app=$('appView'),screen=el('section','mwScreen'),list=el('div','mwList');
- screen.hidden=true;screen.append(list);app.append(screen);
+ const screen=$('reelsPanel'),list=$('reelsList'),promptBox=$('reelsPrompt'),status=$('reelsStatus'),retry=$('retryReels');
+ $('newReel').onclick=$('uploadReel').onclick=()=>compose();
+ $('allReels').onclick=()=>{mode='all';watch()};
+ $('friendReels').onclick=()=>{mode='friends';watch()};
+ retry.onclick=()=>watch();
  const bucket=db.storage.from('reels'), columns='*,profiles!author_id(id,first_name,last_name,username,bio,avatar_url)';
  let revision=0,mode='all',muted=true,activeVideo;
  const from=p=>({id:p.id,name:[p.first_name,p.last_name].filter(Boolean).join(' '),handle:'@'+p.username,bio:p.bio,avatarData:p.avatar_url,following:0,followers:0});
@@ -255,14 +258,13 @@ export function socialUI(db,me,show,profilePage,avatar){
  async function watch(rows){
   show('reels');screen.hidden=false;
   const version=revision;
-  screen.querySelector('header')?.remove();
-  const h=el('header');
-  h.append(btn('Создать Reel',()=>compose(),'plus'));
-  for(const [key,title] of [['all','Reels'],['friends','Друзья']]){
-   const b=btn(title,()=>{mode=key;watch()});b.setAttribute('aria-pressed',String(mode===key));h.append(b);
+  $('allReels').setAttribute('aria-pressed',String(mode==='all'));
+  $('friendReels').setAttribute('aria-pressed',String(mode==='friends'));
+  function notice(message,failed=false){
+   if(version!==revision)return;
+   promptBox.hidden=false;status.textContent=message;retry.hidden=!failed;
   }
-  screen.append(h);
-  const empty=el('div','mwEmpty','Загрузка…');list.append(empty);
+  notice('Загрузка…');
   let page=0,loading=false,done=false,previous;
   async function more(){
    if(done||loading)return;
@@ -270,14 +272,14 @@ export function socialUI(db,me,show,profilePage,avatar){
    let q=db.from('reels').select(columns).order('created_at',{ascending:false}).order('id').range(page*12,page*12+11);
    if(!rows&&mode==='friends'){
     const f=await db.from('follows').select('following_id').eq('follower_id',me.id);
-    if(!f.data?.length){empty.textContent=f.error?'Ошибка подключения':'Здесь появятся ролики твоих подписок';return}
+    if(!f.data?.length){notice(f.error?'Ошибка подключения':'Здесь появятся ролики твоих подписок',!!f.error);return}
     q=q.in('author_id',f.data.map(a=>a.following_id));
    }
    const r=rows?{data:rows}:await q;
    if(version!==revision)return;
-   if(r.error){empty.textContent='Ошибка загрузки. Нажми Reels ещё раз';loading=false;return}
-   if(!page&&!r.data.length){empty.replaceChildren(el('strong','','Пока нет роликов'),btn('Опубликовать Reel',()=>compose()));return}
-   empty.remove();page++;done=!!rows||r.data.length<12;
+   if(r.error){notice('Не удалось загрузить ролики',true);loading=false;return}
+   if(!page&&!r.data.length){notice(mode==='friends'?'У твоих подписок пока нет роликов':'Пока нет роликов');return}
+   promptBox.hidden=true;page++;done=!!rows||r.data.length<12;
    r.data.forEach(row=>list.append(slide(row)));loading=false;
    if(page===1){list.scrollTop=0;list.onscroll=focus;focus()}
   }
@@ -287,7 +289,8 @@ export function socialUI(db,me,show,profilePage,avatar){
    previous=box;box.activate();
    if(index>=list.children.length-3)more();
   }
-  await more();
+  const timer=setTimeout(()=>{if(promptBox.hidden===false)notice('Загрузка занимает больше времени',true)},12000);
+  try{await more()}catch{notice('Не удалось загрузить ролики',true)}finally{clearTimeout(timer)}
  }
  async function route(){
   const q=new URLSearchParams(location.search);
