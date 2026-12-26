@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="meanwhile-avatar.png">
   <link rel="preconnect" href="https://ygmgqkbqlzvzpzlwzfhp.supabase.co" crossorigin>
   <title>Meanwhile</title>
-  <link rel="stylesheet" href="styles.css?v=dock13">
+  <link rel="stylesheet" href="styles.css?v=nav14">
 <style>
   html.web-client #appView.app-card[hidden] { display:none!important }
   html.web-chat, html.web-chat body, html.web-chat body .shell {
@@ -65,6 +65,20 @@
     html.web-chat #appView #conversationPanel #activeChatHandleLine,
     html.web-chat #appView #conversationPanel #activeChatAvatar { display:none!important }
   }
+</style>
+<style>
+body > nav#mwDock.mwNav:not([hidden]) {
+ position:fixed!important; inset:auto 0 10px!important; bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+ margin:0 auto!important; transform:none!important; width:min(94vw,480px)!important;
+ height:60px!important; padding:4px!important; display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));
+ background:#0b0c10!important;border:1px solid #ffffff30;border-radius:99px;box-shadow:0 6px 26px #0006;
+ z-index:2147483000!important; box-sizing:border-box;visibility:visible!important;opacity:1!important;overflow:hidden;
+}
+body > #mwDock button.mwBtn{display:grid!important;place-items:center;position:relative;height:50px;width:100%;margin:0;padding:0;border:0;border-radius:50px;background:transparent;color:#fff!important;font:bold 17px system-ui}
+body > #mwDock svg{display:block;width:27px;height:27px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+body > #mwDock img{height:31px!important;width:31px!important;border-radius:50%;object-fit:cover}
+body > #mwDock::before{content:'';position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/5);background:#414349;border-radius:50px;transform:translateX(calc(var(--pos,2)*100%));transition:transform .28s ease}
+body > #mwDock[hidden],html.mwTyping body > nav#mwDock.mwNav:not([hidden]){display:none!important}
 </style>
 </head>
 <body>
@@ -481,8 +495,15 @@
     </dialog>
     <footer>Meanwhile · ранняя версия</footer>
   </main>
+  <nav id="mwDock" class="mwNav" aria-label="Разделы Meanwhile" hidden>
+    <button class="mwBtn" type="button" aria-label="Лента" title="Лента"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 2l9 8v11h-6v-8H9v8H3Z"/></svg></button>
+    <button class="mwBtn" type="button" aria-label="Reels" title="Reels"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8q5 0 5 5v8q0 5-5 5H8q-5 0-5-5V8q0-5 5-5ZM10 8l6 4-6 4Z"/></svg></button>
+    <button class="mwBtn" type="button" aria-label="Чаты" title="Чаты"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5 22 2 14 22l-4-10Z M10 12 22 2"/></svg></button>
+    <button class="mwBtn" type="button" aria-label="Поиск" title="Поиск"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM16 16l6 6"/></svg></button>
+    <button class="mwBtn" type="button" aria-label="Мой профиль" title="Мой профиль"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21q0-7 8-7t8 7Z"/></svg></button>
+  </nav>
 
-  <script defer src="app.bundle.js?v=dock13"></script>
-  <script src="command-search.js?v=dock13" defer></script>
+  <script defer src="app.bundle.js?v=nav14"></script>
+  <script src="command-search.js?v=nav14" defer></script>
 </body>
 </html>

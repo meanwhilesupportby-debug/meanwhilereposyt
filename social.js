@@ -53,7 +53,7 @@ function crop(file){
  });
 }
 export function socialUI(db,me,show,profilePage,avatar){
- const app=$('appView'),nav=el('nav','mwNav'),screen=el('section','mwScreen'),list=el('div','mwList');
+ const app=$('appView'),nav=$('mwDock'),screen=el('section','mwScreen'),list=el('div','mwList');
  screen.hidden=true;screen.append(list);app.append(screen);
  nav.id='mwDock';
  nav.setAttribute('aria-label','Разделы Meanwhile');
@@ -63,7 +63,7 @@ export function socialUI(db,me,show,profilePage,avatar){
    document.documentElement.classList.toggle('mwTyping',Boolean(keyboard));
  }
  syncDock();
- document.body.append(nav);
+
  new MutationObserver(syncDock).observe(app,{attributes:true,attributeFilter:['hidden']});
  window.visualViewport?.addEventListener('resize',syncDock);
  document.addEventListener('focusin',syncDock);
@@ -72,13 +72,12 @@ export function socialUI(db,me,show,profilePage,avatar){
  let revision=0,mode='all',muted=true,activeVideo;
  const from=p=>({id:p.id,name:[p.first_name,p.last_name].filter(Boolean).join(' '),handle:'@'+p.username,bio:p.bio,avatarData:p.avatar_url,following:0,followers:0});
  const tabs=['news','reels','chats','profile','me'];
- const labels=['Лента','Reels','Чаты','Поиск','Мой профиль'];
- tabs.forEach((key,i)=>nav.append(btn(labels[i],()=>{
+ tabs.forEach((key,i)=>nav.children[i].onclick=()=>{
   if(!$('conversationPanel').hidden)$('backToChats').click();
   if(key==='me')profilePage(me,'chats');
   else if(key==='reels')watch();
   else {show(key);if(key==='profile'&&$('userSearchPanel').hidden)$('userSearchTrigger').click()}
- },['home','reel','send','search'][i])));
+ });
  function select(key){
   nav.style.setProperty('--pos',Math.max(0,tabs.indexOf(key)));
   [...nav.children].forEach((b,i)=>b.setAttribute('aria-current',String(key===tabs[i])));

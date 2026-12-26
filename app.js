@@ -565,6 +565,7 @@ document.getElementById('petNameForm').addEventListener('submit', event => {
 });
 
 function show(id) {
+  document.getElementById('mwDock').hidden = id !== 'appView';
   for (const view of views) {
     const element = document.getElementById(view);
     if (element) element.hidden = view !== id;
