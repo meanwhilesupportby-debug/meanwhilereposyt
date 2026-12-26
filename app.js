@@ -997,7 +997,9 @@ async function decryptChatMessage(row) {
 }
 async function loadCloudProfiles() {
   if (!currentUser.id) return;
-  const { data, error } = await supabase.rpc('get_chat_profiles');
+  const [{data,error},{data:messages,error:messagesError}]=await Promise.all([
+    supabase.rpc('get_chat_profiles'),supabase.rpc('mw_chat_previews')
+  ]);
   if (error) { console.error('People load failed:', error.message); return; }
   const profiles = data || [];
   const profileIds = profiles.map(profile => profile.id);
@@ -1007,10 +1009,6 @@ async function loadCloudProfiles() {
     const { data: activity, error: activityError } = await supabase.from('profiles')
       .select('id,last_seen_at').in('id', profileIds);
     if (!activityError) (activity || []).forEach(row => lastSeenById.set(row.id, row.last_seen_at));
-    const { data: messages, error: messagesError } = await supabase.from('messages')
-      .select('sender_id,recipient_id,body,ciphertext,nonce,encrypted_keys,created_at')
-      .or(`sender_id.eq.${currentUser.id},recipient_id.eq.${currentUser.id}`)
-      .order('created_at', { ascending: false }).limit(400);
     if (messagesError) console.warn('Chat previews could not be loaded:', messagesError.message);
     for (const row of messages || []) {
       const otherId = row.sender_id === currentUser.id ? row.recipient_id : row.sender_id;
@@ -1492,6 +1490,7 @@ async function openUserProfile(user, origin = 'profile') {
   }
 
   card.querySelector('.profile-stats p:nth-child(2) b').textContent = user.following.toLocaleString(activeLanguage === 'en' ? 'en-US' : 'ru-RU');
+  if(own)return;
   animateFollow();
 
   follow.addEventListener('click', async () => {
