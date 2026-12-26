@@ -53,52 +53,30 @@ function crop(file){
  });
 }
 export function socialUI(db,me,show,profilePage,avatar){
- const app=$('appView'),nav=$('mwDock'),screen=el('section','mwScreen'),list=el('div','mwList');
+ const app=$('appView'),screen=el('section','mwScreen'),list=el('div','mwList');
  screen.hidden=true;screen.append(list);app.append(screen);
- nav.id='mwDock';
- nav.setAttribute('aria-label','Разделы Meanwhile');
- function syncDock(){
-   nav.hidden=app.hidden;
-   const keyboard=window.visualViewport && window.visualViewport.height < window.innerHeight-120 && document.activeElement?.matches('input,textarea');
-   document.documentElement.classList.toggle('mwTyping',Boolean(keyboard));
- }
- syncDock();
-
- new MutationObserver(syncDock).observe(app,{attributes:true,attributeFilter:['hidden']});
- window.visualViewport?.addEventListener('resize',syncDock);
- document.addEventListener('focusin',syncDock);
- document.addEventListener('focusout',()=>requestAnimationFrame(syncDock));
  const bucket=db.storage.from('reels'), columns='*,profiles!author_id(id,first_name,last_name,username,bio,avatar_url)';
  let revision=0,mode='all',muted=true,activeVideo;
  const from=p=>({id:p.id,name:[p.first_name,p.last_name].filter(Boolean).join(' '),handle:'@'+p.username,bio:p.bio,avatarData:p.avatar_url,following:0,followers:0});
- const tabs=['news','reels','chats','profile','me'];
- tabs.forEach((key,i)=>nav.children[i].onclick=()=>{
-  if(!$('conversationPanel').hidden)$('backToChats').click();
-  if(key==='me')profilePage(me,'chats');
-  else if(key==='reels')watch();
-  else {show(key);if(key==='profile'&&$('userSearchPanel').hidden)$('userSearchTrigger').click()}
- });
  function select(key){
-  nav.style.setProperty('--pos',Math.max(0,tabs.indexOf(key)));
-  [...nav.children].forEach((b,i)=>b.setAttribute('aria-current',String(key===tabs[i])));
-  refreshAvatar();
+  document.querySelectorAll('#appSidebar [data-tab]').forEach(b=>b.classList.toggle('selected',b.dataset.tab===key));
  }
  function refreshAvatar(){
-  for(const n of [nav.lastChild,...document.querySelectorAll('.mwOwn')])avatar(n,{avatarData:me.avatarData,avatarLabel:me.displayName?.[0]||'M'});
+  for(const n of document.querySelectorAll('.mwOwn'))avatar(n,{avatarData:me.avatarData,avatarLabel:me.displayName?.[0]||'M'});
  }
  function leave(){
   revision++;screen.hidden=true;activeVideo=null;
   list.querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});
   list.replaceChildren();list.onscroll=null;
  }
- function tab(key){leave();select(tabs.includes(key)?key:'me')}
+ function tab(key){leave();select(key)}
  function menu(){
   const d=sheet('Meanwhile');
   for(const [key,name] of Object.entries({settings:'Настройки',calendar:'Календарь',music:'Музыка',pet:'Питомец'}))
    d.append(btn(name,()=>{d.close();show(key)}));
  }
  function profile(user,card,own){
-  select(own?'me':'profile');
+  select('profile');
   const head=el('header','mwTop'),photo=card.querySelector('.profile-person-avatar'),stats=card.querySelector('.profile-stats');
   head.append(btn('Создать Reel',()=>compose(),'plus'),card.querySelector('.profile-handle-line'),btn('Меню',menu,'menu'));
   const line=el('div','mwInfo'),info=el('div'),count=el('b','','…'),posts=el('p','','публикаций');
@@ -321,5 +299,5 @@ export function socialUI(db,me,show,profilePage,avatar){
   if(reel)watch([r.data]);else profilePage(from(r.data),'chats');
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)activeVideo?.pause()});
- return {tab,leave,profile,crop,refreshAvatar,route};
+ return {watch,tab,leave,profile,crop,refreshAvatar,route};
 }

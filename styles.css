@@ -1174,7 +1174,7 @@ button.secondary, .button.secondary { background-color: #fff; color: var(--theme
 .post-manage{display:flex;justify-content:flex-end;gap:8px;margin:6px 0 12px}.post-manage-button{border:1px solid rgba(255,111,174,.27);border-radius:999px;background:rgba(255,255,255,.055);padding:7px 12px;color:#ffd9e8;font:inherit;font-size:12px;cursor:pointer}.post-manage-button.danger{color:#ff9ab6;border-color:rgba(255,90,120,.32)}.post-manage-button:disabled{opacity:.55}
 
 /* Meanwhile social */
-#appView.app-card #appSidebar.app-sidebar,#appView .bottom-nav,#appView #userProfilePanel .timeline-heading{display:none!important}
+#appView .bottom-nav,#appView #userProfilePanel .timeline-heading{display:none!important}
 #appView .app-panel:not(.conversation){padding-bottom:calc(105px + env(safe-area-inset-bottom))!important}
 .mwNav,.mwScreen,.mwSheet,#userProfilePanel{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;--pink:#ff5798;color:white}
 body .mwBtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;background:none;color:white;border:0;padding:6px;font:inherit;font-weight:600;min-width:0}
@@ -1248,7 +1248,21 @@ body>#mwDock.mwNav:not([hidden]){position:fixed!important;z-index:10000;top:auto
 #appView #userProfilePanel .mwInfo .profile-stats{flex-wrap:nowrap}
 #appView .mwScreen[hidden],#appView #profilePosts[hidden]{display:none!important}
 
-html.web-chat:not(.mwTyping){--mw-composer-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
-html.mwTyping body>#mwDock.mwNav:not([hidden]),body>#mwDock[hidden]{display:none!important}
-#mwDock .mwBtn{padding:0;width:100%;touch-action:manipulation}
-#mwDock .mwBtn[aria-current=true]{color:white}
+
+#appView{--rail:calc(58px + env(safe-area-inset-left,0px))}
+#appView.app-card #appSidebar.app-sidebar{
+ display:block!important;position:fixed!important;inset:50% auto auto calc(4px + env(safe-area-inset-left,0px))!important;
+ transform:translateY(-50%)!important;width:50px!important;height:auto!important;max-height:90dvh!important;overflow:auto!important;
+ padding:0!important;z-index:1500!important;border-radius:26px!important;background:#15141df5!important;scrollbar-width:none}
+#appView #appSidebar .side-nav{display:flex!important;flex-direction:column!important;width:100%!important;padding:6px 0!important;gap:4px;align-items:center}
+#appView #appSidebar .side-nav:before{display:none!important}
+#appView #appSidebar .side-item{display:grid!important;place-items:center;flex:none!important;width:42px!important;min-width:0!important;height:42px!important;color:#e5dce7!important;padding:0!important;border-radius:50%!important}
+#appView #appSidebar .side-item.selected{background:#e83080!important;color:white!important}
+#appView #appSidebar .side-label,#appView #appSidebar .sidebar-companion,#appView #appSidebar .app-header,#appView #appSidebar .developer-badge{display:none!important}
+#appView #appSidebar svg{width:22px;height:22px}
+#appView.app-card .app-panel:not(.conversation){padding-left:calc(var(--rail) + 8px)!important;padding-bottom:calc(16px + env(safe-area-inset-bottom))!important;box-sizing:border-box}
+#appView.app-card #userProfilePanel{padding-left:max(calc(var(--rail) + 8px),calc(50vw - 325px))!important}
+#appView .mwScreen{left:var(--rail)}
+#appView .mwSlide footer{bottom:calc(18px + env(safe-area-inset-bottom))}
+#appView:has(#conversationPanel:not([hidden])) #appSidebar.app-sidebar,html.web-chat #appView.app-card #appSidebar.app-sidebar{display:none!important}
+@media(max-width:440px){#appView #userProfilePanel .mwInfo{flex-wrap:wrap;gap:10px}#appView #userProfilePanel .mwInfo>div{min-width:200px}}

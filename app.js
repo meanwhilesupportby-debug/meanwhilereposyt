@@ -565,7 +565,6 @@ document.getElementById('petNameForm').addEventListener('submit', event => {
 });
 
 function show(id) {
-  document.getElementById('mwDock').hidden = id !== 'appView';
   for (const view of views) {
     const element = document.getElementById(view);
     if (element) element.hidden = view !== id;
@@ -655,7 +654,7 @@ document.getElementById('codeForm').addEventListener('submit', async event => {
 document.getElementById('resendButton').addEventListener('click', () => security.resend(submittedEmail));
 
 document.querySelectorAll('[data-tab]').forEach(button => {
-  button.addEventListener('click', () => showTab(button.dataset.tab));
+  button.addEventListener('click', () => button.dataset.tab==='reels' ? social.watch() : showTab(button.dataset.tab));
 });
 document.getElementById('sidebarToggle').addEventListener('click', () => {
   const sidebar = document.getElementById('appSidebar');
